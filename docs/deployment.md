@@ -7,7 +7,7 @@
 Every push to `main` starts [the release workflow](../.github/workflows/release.yml),
 without path filters. Manual dispatch is restricted to `main`. The release ID is
 the exact triggering commit SHA. The workflow builds one artifact, verifies that
-same artifact on Ubuntu, macOS, and Windows, then deploys it to the VPS.
+same artifact on the Linux CI worker, then deploys it to the VPS.
 
 Production runs use `dotfiles-production` concurrency with `queue: max` and
 `cancel-in-progress: false`. GitHub can queue up to 100 pending runs. Deployment
@@ -19,57 +19,13 @@ It excludes Git metadata, credentials, caches, and user installation state.
 The Bash and PowerShell bootstrap templates and short launchers are pinned to
 their matching release, so an installation does not mix files from different commits.
 
-## VPS provisioning
+## VPS publishing
 
-One-time administrative setup on `root@r1cco.com`:
+The repository's ordinary CI runner packages and verifies the release. The separate `pub-dotfiles-isolated` runner publishes it. Its host mount grants write access to `/var/www/r1cco.com/dotfiles`. Its workspace, tool cache, and network namespace belong to the guest.
 
-1. Create `/srv/r1cco-dotfiles-runner` and install the official Linux x64 GitHub
-   Actions runner there. Register it to `rafaeelricco/dotfiles` as
-   `VPS-Runner-dotfiles`, using account `r1cco-runner` and the `dotfiles-deploy`
-   label. Obtain a short-lived registration token through GitHub's runner API;
-   do not save it in this repository or print it in logs.
-2. Install/start its system service as `r1cco-runner`. Set the runner tool path to
-   `/usr/local/bin:/usr/bin:/bin`. The server needs Python 3.12 or newer.
-3. Give `r1cco-runner` ownership of `/var/www/r1cco.com/dotfiles`, with directories
-   readable/traversable by Nginx. This runner publishes locally; CI needs no
-   deployment SSH key and performs no administrative service changes.
-4. Install [the Nginx snippet](../scripts/hosting/dotfiles.nginx.conf) at
-   `/etc/nginx/snippets/dotfiles.conf`. Include it inside the existing HTTPS
-   server block in `/etc/nginx/sites-available/r1cco.com`. Back up the site
-   configuration before adding the include.
-5. Validate and reload:
+Before mounting the public directory, the administrator installs the main-workflow guard and verifies it accepts `release.yml` on `main` for push and manual dispatch. The guard rejects other workflows and refs before job steps. Admitted jobs also acquire the shared VPS CI slot. Install the Nginx snippet under `/etc/nginx/snippets/dotfiles.conf`, run `nginx -t`, and reload Nginx.
 
-   ```bash
-   nginx -t
-   systemctl reload nginx
-   ```
-
-6. Install [the job guard](../scripts/hosting/runner-job-guard.sh) as a root-owned
-   job-started hook, then restart the runner service:
-
-   ```bash
-   install -o root -g root -m 0755 scripts/hosting/runner-job-guard.sh /usr/local/libexec/dotfiles-runner-job-guard.sh
-   echo 'ACTIONS_RUNNER_HOOK_JOB_STARTED=/usr/local/libexec/dotfiles-runner-job-guard.sh' >> /srv/r1cco-dotfiles-runner/.env
-   systemctl restart actions.runner.rafaeelricco-dotfiles.VPS-Runner-dotfiles.service
-   ```
-
-The runner is repository-scoped. Existing job-kit/portfolio runners cannot pick
-up dotfiles jobs. It uses the existing service account; this is not a separate
-security boundary from other processes using that account.
-
-GitHub routes jobs to a self-hosted runner by label, not by workflow, so any
-workflow in this public repository, including one added by an approved fork pull
-request, can request `dotfiles-deploy`. The job guard runs before every job's
-steps and fails the job unless it is `release.yml` on `refs/heads/main`, started
-by `push` or `workflow_dispatch`. Pull-request tests use GitHub-hosted runners.
-A refused job fails with `runner-job-guard: refusing job` in its setup log.
-
-Inspect the runner from its directory:
-
-```bash
-cd /srv/r1cco-dotfiles-runner
-sudo ./svc.sh status
-```
+Inspect the listener inside its guest with `incus exec pub-dotfiles-isolated -- systemctl status nod-ci-listener`. The runner and its mount are managed with the [VPS CI deployment scripts](https://github.com/rafaeelricco/nod/tree/main/scripts/ci/vps).
 
 ## Public files and routes
 
@@ -168,7 +124,7 @@ a passing macOS PowerShell check alone does not establish Windows Terminal behav
   new verified release and run number are created.
 - If Nginx configuration validation fails during one-time provisioning, restore
   the saved configuration before reloading. Later releases do not edit that config.
-- If a job remains queued, inspect the repository's `dotfiles-deploy` runner and
+- If a job remains queued, inspect the repository's `pub-dotfiles-isolated` runner and
   its service. Do not redirect the job to another repository's runner.
 - User bundle failures and legacy installation migration are covered in the
   [setup guide](setup.md#state-and-migration).
