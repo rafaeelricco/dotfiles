@@ -1,10 +1,10 @@
 # VPS CI setup
 
-GitHub Actions schedules these jobs; the dedicated `VPS-CI-dotfiles` runner executes them on `r1cco.com`. GitHub artifact storage and external deployment or package services remain separate.
+GitHub Actions schedules these jobs; the dedicated `ci-dotfiles-isolated` runner executes them on `r1cco.com`. GitHub artifact storage and external deployment or package services remain separate.
 
-The runner uses the unprivileged `ci-dotfiles` account and private home `/srv/r1cco-ci/dotfiles`. Register it with `--no-default-labels --labels r1cco-ci`; do not add this label to a production deployment runner. The custom-only label keeps generic `self-hosted` deployment jobs on their existing runners. The account has no sudo or production Docker access.
+The runner uses the unprivileged `runner` account inside the dedicated `ci-dotfiles-isolated` Incus guest. Its home, workspace and tool cache live under `/home/runner` in that guest. Register it with `--no-default-labels --labels r1cco-ci`. Only ordinary repository CI uses this label.
 
-Each account has its own workspace and tool cache. Docker-dependent repositories use a dedicated rootless daemon and service-level `DOCKER_HOST`; verify `docker info` reports rootless operation. Published container ports default to 127.0.0.1. Rootless Docker must retain systemd's canonical `user-UID.slice` hierarchy. That slice bounds the runner and its Docker processes together to 250% CPU and 4 GiB memory.
+The host filters the guest's private bridge. Dotfiles CI can reach public HTTPS and cannot read the Nod environment file, write the production Docker socket or reach the host's private database. The validation workflow checks these properties from the job.
 
 A root-owned job hook serializes CI across these runners and Nod, holding the slot until Runner.Worker exits after cleanup. Admission requires 6 GiB free disk. The per-repository memory limits and serialization are not a hard aggregate cap; monitor idle services, caches, and production headroom. Inspect and remove abandoned containers only through the relevant CI account's rootless socket.
 
@@ -17,4 +17,4 @@ For public repositories, require workflow approval for all external contributors
 
 ## Verification and activation
 
-Run applicable non-publishing checks on the migration branch, confirm `VPS-CI-dotfiles` in GitHub job details, and inspect completed results before merging this PR. Native macOS/Windows coverage and unsupported npm trusted publishing remain disabled where documented above. Release and production deployment jobs require deliberate activation; do not execute them merely to test runner registration.
+Run applicable non-publishing checks on the migration branch, confirm `ci-dotfiles-isolated` in GitHub job details, and inspect completed results before merging this PR. Native macOS/Windows coverage and unsupported npm trusted publishing remain disabled where documented above. Release and production deployment jobs require deliberate activation; do not execute them merely to test runner registration.
