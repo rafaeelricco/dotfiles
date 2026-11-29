@@ -13,7 +13,7 @@ concurrency:
 jobs:
   validate:
     if: github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: dotfiles-ci-canary
+    runs-on: r1cco-ci
     timeout-minutes: 20
     steps:
       - name: Check runner isolation
