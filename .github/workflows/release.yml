@@ -68,7 +68,7 @@ jobs:
   deploy:
     needs: [package, verify]
     if: github.ref == 'refs/heads/main'
-    runs-on: [self-hosted, linux, x64, dotfiles-deploy]
+    runs-on: [pub-dotfiles-isolated]
     permissions:
       actions: read
       contents: read

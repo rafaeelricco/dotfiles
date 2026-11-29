@@ -16,6 +16,9 @@ jobs:
     runs-on: r1cco-ci
     timeout-minutes: 20
     steps:
+      - name: Check runner isolation
+        run: /opt/r1cco-ci/check-boundary.py
+
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
