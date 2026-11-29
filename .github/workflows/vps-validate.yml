@@ -13,9 +13,12 @@ concurrency:
 jobs:
   validate:
     if: github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: r1cco-ci
+    runs-on: dotfiles-ci-canary
     timeout-minutes: 20
     steps:
+      - name: Check runner isolation
+        run: /opt/r1cco-ci/check-boundary.py
+
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
