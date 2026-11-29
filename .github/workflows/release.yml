@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   package:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: r1cco-ci
     permissions:
       contents: read
@@ -38,7 +38,7 @@ jobs:
 
   verify:
     needs: package
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
@@ -67,8 +67,8 @@ jobs:
 
   deploy:
     needs: [package, verify]
-    if: github.ref == 'refs/heads/main'
-    runs-on: [self-hosted, linux, x64, dotfiles-deploy]
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: [dotfiles-publish-canary]
     permissions:
       actions: read
       contents: read
@@ -85,8 +85,16 @@ jobs:
           name: dotfiles-release
           path: ${{ runner.temp }}/dotfiles-release
       - name: Validate, publish, and smoke-test the release
-        run: >-
-          python3.12 scripts/deploy_release.py
-          --release "${{ runner.temp }}/dotfiles-release"
-          --root /var/www/r1cco.com/dotfiles
-          --run-number "${GITHUB_RUN_NUMBER}"
+        env:
+          RELEASE_ARTIFACT: ${{ runner.temp }}/dotfiles-release
+        run: |
+          /opt/r1cco-ci/check-boundary.py --probe-network
+          PYTHONPATH=.:tests python3.12 - <<'CHECK'
+          import os
+          from pathlib import Path
+          from scripts.deploy_release import deploy_release
+          from test_deployment import ReleaseHTTPFixture
+          root = Path("/var/www/r1cco.com/dotfiles")
+          with ReleaseHTTPFixture(root) as staging:
+              deploy_release(Path(os.environ["RELEASE_ARTIFACT"]), root, int(os.environ["GITHUB_RUN_NUMBER"]), staging.base_url)
+          CHECK
