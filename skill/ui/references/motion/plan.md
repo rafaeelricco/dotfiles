@@ -1,6 +1,6 @@
 # Plan Template
 
-Every plan the `audit` job writes follows this structure. Each plan must be complete and exact on its own, and never points elsewhere ("the audit above", "the easing we discussed").
+Every plan the `audit` job writes follows this structure. Write for an executor with no context and no taste, possibly a cheaper model. Each plan must be complete and exact on its own, and never points elsewhere ("the audit above", "the easing we discussed").
 
 ````markdown
 # NNN — <Short imperative title>
@@ -80,5 +80,6 @@ imitate (token names, file placement, prop patterns):
 ## Notes for the plan author
 
 - Write one plan per finding. Two findings may share a plan only when they touch the same files with the same fix pattern (for example, one easing-token swap across several components).
-- Take every value from `laws.md` (limits) and `../fluid/system.md` (web tokens).
+- Take every value from `laws.md` (limits) and `../fluid/system.md` (web tokens); never approximate from memory.
+- The feel check is never optional: motion can be mechanically correct and still feel wrong, so name what to watch for in slow motion.
 - When plans are written, also create or update `<plan dir>/README.md`, in whichever directory the plans went (`plans/`, or `animation-plans/` when `plans/` was taken). It lists each plan's number, title, severity, and status, gives the recommended order, and notes any dependencies.

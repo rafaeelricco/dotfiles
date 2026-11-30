@@ -1,6 +1,7 @@
 ---
 name: taste
-description: "Records reference websites into a catalog of tastes: per-section screenshots, section types, layout boxes, design system and motion, as small JSON files plus a review page. Use when the ui skill records a site, to list or search saved tastes, or to apply a saved taste to a project."
+description: "Site recorder and taste catalog for the ui skill. Called by ui's record and page jobs; not user-invoked."
+user-invocable: false
 ---
 
 # Taste

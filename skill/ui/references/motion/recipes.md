@@ -34,7 +34,7 @@ Both shapes: 80ms while pressed (fast tier), 180ms `--ease-out` on release (the 
 }
 ```
 
-**Icon and compact buttons.** Little width to distort, so a plain scale is fine:
+**Icon and compact buttons.** Little width to distort, so a plain scale is fine, and it carries the icon with it, which is what reads as a physical press:
 
 ```css
 .icon-button {
@@ -224,20 +224,20 @@ Fast tier.
 }
 ```
 
-Never animate to `height: auto`; transitions can't interpolate it.
+Never animate to `height: auto`; transitions can't interpolate it. Keep it on the fast tier: height lays out every frame, so a longer run costs frames as well as feel.
 
 ---
 
 ## Stagger a group entrance
 
-For a list or grid seen now and then, not one scrolled past all day. Moderate tier per item, 50ms between items (step size: `laws.md` → Timing).
+For a list or grid seen now and then, not one scrolled past all day. Moderate tier per item, gaps inside the step range in `laws.md` → Timing, tapering rather than uniform: one entrance per container and non-uniform delays (`choreograph.md`).
 
 ```css
 .item {
   opacity: 0;
   transform: translateY(8px);
   animation: fadeIn 160ms var(--ease-out) forwards;
-  animation-delay: calc(var(--i) * 50ms); /* style="--i: 0", "--i: 1", ... */
+  animation-delay: var(--delay); /* style="--delay: 0ms", "50ms", "90ms", "120ms", ... */
 }
 
 @keyframes fadeIn {

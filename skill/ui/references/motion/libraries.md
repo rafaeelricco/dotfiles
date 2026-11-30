@@ -17,7 +17,8 @@ Pick from this list by task. Go outside it only when asked or when nothing here 
 | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | Headless accessible primitives: dialogs, popovers, menus, selects, and the like | [base-ui](https://base-ui.com)                                                                  |
 | ⌘K command palettes                                                             | [cmdk](https://cmdk.paco.me)                                                                    |
-| Toasts and notifications                                                        | [Sonner](https://sonner.emilkowal.ski)                                                          |
+| Toasts and notifications (setup: `sonner.md`)                                   | [Sonner](https://www.npmjs.com/package/sonner)                                                  |
+| Drawers and bottom sheets (motion: `gestures.md`)                               | [Base UI Drawer](https://base-ui.com/react/components/drawer)                                   |
 | One-time-password and verification-code fields                                  | [input-otp](https://input-otp.rodz.dev)                                                         |
 | Configurable GUI control panels                                                 | [Leva](https://github.com/pmndrs/leva) (alternative: [dialkit](https://joshpuckett.me/dialkit)) |
 
@@ -65,6 +66,7 @@ Styling choice: clsx for one-off conditional classes; cva once a component has g
 
 - **Hand-rolled toasts, or toasts on a modal library** → Sonner is built for this.
 - **A `<div>` dropdown/dialog with manual focus management** → base-ui covers accessibility, focus trapping, and dismissal.
+- **A hand-rolled drag-to-dismiss sheet** → Base UI Drawer handles swipe, snap points, and focus trapping.
 - **A number animated by re-rendering its text** → NumberFlow does digit transitions properly.
 - **1,000+ rows rendered outright** → Virtuoso, before any pagination workaround.
 - **Props threaded through many `useState` components to share state** → zustand.
