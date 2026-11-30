@@ -148,21 +148,40 @@ shadow values are starting defaults; tune them per project.
 - Hover and selected states are overlays laid over whatever surface is below,
   not fixed colours, so they work at every level: 4% and 7% black in light, 6%
   and 10% white in dark.
-- Nested rounded surfaces use concentric corners, so the inner radius is the
-  outer one minus the gap between the two edges (usually the parent's padding)
-  and minus the parent's border width. The formula stops holding once the outer radius
-  exceeds 24px, the gap reaches about three quarters of the outer radius, the gaps
-  differ from side to side, or the inner surface stops short of the corner; size
-  each layer on its own and adjust visually. An inner radius larger than its
-  parent's is never right.
+- Nested rounded surfaces use concentric corners: both corners share a centre,
+  so the inner radius is the outer radius `R` minus the distance `d` between
+  the two outer edges, which is the parent's padding plus its border width
+  (the outer radius starts at the outside edge). Card 12, padding 4: 8; add a
+  1px border: 7.
+- The subtraction holds only for small distances. Past it the corners shrink
+  toward square and stop reading as a pair, so the inner radius follows three
+  ranges:
+  - concentric, `R − d`, and never below `R / 2`;
+  - held at `R / 2` while the edges move apart, then eased back to the inner
+    surface's own radius (its token when it stands alone), starting at about
+    `1.25R`;
+  - fully back to its own radius at `d = 2R`; from there the two corners are
+    independent.
+- Outside these rules: the gaps differ from side to side, or the inner surface
+  stops short of the corner; size each layer on its own and adjust visually.
+  In the concentric range, an inner radius larger than its parent's is never
+  right.
 - Write the relationship, not the result: the parent declares `--outer-radius`
   and `--inset`, the children compute theirs, so a changed padding or radius
   keeps the corners concentric. Hover and selected fills, tab thumbs and focus
   rings are nested surfaces too, even while they are invisible.
 
 ```css
---inner-radius: max(0px, calc(var(--outer-radius) - var(--inset) - var(--border)));
+/* Concentric range with the R/2 floor (d below about 1.25R). */
+--inner-radius: max(
+  calc(var(--outer-radius) / 2),
+  calc(var(--outer-radius) - var(--inset) - var(--border))
+);
 ```
+
+Past `1.25R` the ease needs a length ratio CSS cannot portably divide, so set
+the eased radius per component: `t = (d − 1.25R) / 0.75R`, clamped to 0..1, and
+radius = `R/2 + t × (own − R/2)`.
 
 Code: `../../assets/elevated.tsx` reads `--surface-N` and `--shadow-surface-N`.
 

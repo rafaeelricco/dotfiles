@@ -1,7 +1,8 @@
 // Nested-radius audit. Paste into the console (or evaluate) on any rendered state.
 // For every rounded element, finds the nearest rounded ancestor that draws a shape,
-// measures the gap at each corner the child reaches, and compares the child's radius
-// to the concentric value: expected = outer radius − gap.
+// measures the gap d at each corner within 2R, and compares the child's radius to
+// the expected value: max(R/2, R − d) while d ≤ 1.25R. Between 1.25R and 2R the
+// child eases back to its own radius, which the DOM cannot know: counted as `ease`.
 // Returns { findings, skipped } and logs a table. Tolerance in px.
 (function radiusAudit(tolerance = 2) {
   const px = v => parseFloat(v) || 0;
@@ -59,7 +60,7 @@
   };
 
   const findings = [];
-  const skipped = { uneven: 0, pill: 0, clipped: 0 };
+  const skipped = { uneven: 0, pill: 0, clipped: 0, ease: 0 };
   for (const el of document.body.querySelectorAll("*")) {
     const cs = getComputedStyle(el);
     const r = el.getBoundingClientRect();
@@ -83,14 +84,18 @@
       const outer = outers[prop];
       if (outer <= 0) continue;
       const [gx, gy] = gaps(r, pr);
-      if (gx < -0.5 || gy < -0.5 || gx >= outer || gy >= outer) continue; // outside the corner zone
+      if (gx < -0.5 || gy < -0.5 || gx >= 2 * outer || gy >= 2 * outer) continue; // independent past 2R
       if (Math.abs(gx - gy) > tolerance) {
         skipped.uneven++;
         continue;
       }
       const gap = (gx + gy) / 2;
       const actual = actuals[prop];
-      const expected = Math.max(0, outer - gap);
+      if (gap > 1.25 * outer) {
+        skipped.ease++;
+        continue;
+      } // easing back to the child's own radius: judge by eye
+      const expected = Math.max(outer / 2, outer - gap); // concentric, floored at R/2
       if (gap < 0.5 && clips(pcs)) {
         skipped.clipped++;
         continue;
