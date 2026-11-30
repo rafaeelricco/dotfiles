@@ -112,7 +112,7 @@ Actors guarantee mutual exclusion, not transactions. Between two `await`s on the
 
 **Global and static variables are the most common source of errors.** In order of preference: make it a `let`; put it on `@MainActor`; wrap it in a `Mutex`; `nonisolated(unsafe)`. Note globals in Swift are initialized lazily _and_ atomically — unlike C.
 
-**Bridging old callback APIs:** annotate delegate protocols with `@MainActor` if you own them. If you don't, mark the method `nonisolated` and use `MainActor.assumeIsolated { }` — it asserts rather than hopping, so it traps loudly instead of racing silently. `@preconcurrency` on the conformance is the shorthand for the same thing. Use `@preconcurrency import` to temporarily silence sendability warnings from a module that hasn't migrated; the warnings come back — correctly — once it does.
+**Bridging old callback APIs:** annotate delegate protocols with `@MainActor` if you own them. If you don't, and the API documents main-thread delivery, mark the method `nonisolated` and use `MainActor.assumeIsolated { }` — it asserts rather than hopping, so it traps loudly instead of racing silently; `@preconcurrency` on the conformance is the same assertion. If the callback can arrive off the main thread (URLSession's default or a custom `delegateQueue`), never assume: keep the method `nonisolated` and hop with `Task { @MainActor in … }`, or deliver on `OperationQueue.main`. Use `@preconcurrency import` to temporarily silence sendability warnings from a module that hasn't migrated; the warnings come back — correctly — once it does.
 
 ---
 
