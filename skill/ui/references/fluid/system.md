@@ -173,10 +173,7 @@ shadow values are starting defaults; tune them per project.
 
 ```css
 /* Concentric range with the R/2 floor (d below about 1.25R). */
---inner-radius: max(
-  calc(var(--outer-radius) / 2),
-  calc(var(--outer-radius) - var(--inset) - var(--border))
-);
+--inner-radius: max(calc(var(--outer-radius) / 2), calc(var(--outer-radius) - var(--inset) - var(--border)));
 ```
 
 Past `1.25R` the ease needs a length ratio CSS cannot portably divide, so set

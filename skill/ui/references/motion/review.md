@@ -17,8 +17,8 @@ Suggest fixes in this order: delete, reduce, easing, origin, interruptibility, G
 
 A single table, one row per issue; never a Before:/After: list.
 
-| Before                  | After                                         | Why                                                        |
-| ----------------------- | --------------------------------------------- | ---------------------------------------------------------- |
+| Before                  | After                                         | Why                                                              |
+| ----------------------- | --------------------------------------------- | ---------------------------------------------------------------- |
 | `transition: all 300ms` | `transition: transform 160ms var(--ease-out)` | `all` animates properties nobody chose, some of them off the GPU |
 
 ## Part 2 — Verdict (required)
