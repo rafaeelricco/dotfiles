@@ -425,7 +425,8 @@ const armed = useSharedValue(false);
 useAnimatedReaction(
   () => pullDistance.get() > REFRESH_THRESHOLD,
   (isArmed, wasArmed) => {
-    if (isArmed !== wasArmed) {
+    // wasArmed is null on the first run, at mount: not a crossing
+    if (wasArmed !== null && isArmed !== wasArmed) {
       armed.set(isArmed);
       scheduleOnRN(Haptics.impactAsync, Haptics.ImpactFeedbackStyle.Light);
     }
