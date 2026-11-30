@@ -10,6 +10,12 @@ Start from `laws.md`. Web work (a browser UI) also reads `web.md` and `../fluid/
 6. Interruption and exit — transitions for rapid-fire triggers and springs for gestures (`web.md` → Interruption); exit along the entry path (`laws.md` → Physicality); holds per `laws.md` → Timing.
 7. Accessibility ships in the same edit (`web.md` → Accessibility).
 
-A matching recipe → start from `recipes.md`.
+A matching recipe → start from `recipes.md`. A group or multi-element entrance → `choreograph.md`.
 
-Write the code, then close with a brief recap: the gate result, the ingredients used, and what to feel-check.
+Before finishing, check the code against `web.md` → Never; `review` flags every row.
+
+Write the code, then close with a brief recap, a few lines at most; the code is the deliverable:
+
+- Gate — the frequency tier and the purpose; anything in the request you declined, and why.
+- Ingredients — tool, properties, curve, duration or spring, one line each.
+- Feel-check — where the result turns on feel that code can't settle (a crossfade, a spring's bounce, fade against height in a reflowing list), say so instead of guessing a value, and name the check from `laws.md` → Judging feel.

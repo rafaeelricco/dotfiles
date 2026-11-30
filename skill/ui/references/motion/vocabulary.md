@@ -14,10 +14,13 @@ Several plausible terms → best match first, then 1–2 alternates, each with a
 
 ## Instructions
 
-Quote the glossary entry word for word; it is the authority. Competing terms
-(_Clip-path_ vs _Mask_, _Pop in_ vs _Bounce_) get contrasted so the user can pick.
+Read for intent, not keywords: users describe what they see or feel ("springy",
+"draws itself in"); map the sensation. Quote the glossary entry word for word; it
+is the authority. Competing terms (_Clip-path_ vs _Mask_, _Pop in_ vs _Bounce_,
+_Shared element transition_ vs _Layout animation_) get contrasted so the user can pick.
 No exact match → name the closest term and mark it as an approximation, or describe
-the effect using glossary vocabulary.
+the effect using glossary vocabulary ("a _stagger_ of _scale-in_ entrances"). Never
+invent a term. Lead with the name; expand only if asked.
 
 ## Examples
 
@@ -148,7 +151,7 @@ Close alternates:
 - **Dropped frame** — A frame the browser failed to draw before its deadline, causing a tiny hitch.
 - **Compositing** — The GPU moves or fades an element on a layer of its own, skipping layout and paint.
 - **will-change** — CSS hint telling the browser an element is about to animate, so it can pre-promote it to a separate layer.
-- **Layout thrashing** — Animating width, height, top, or left forces layout to be recomputed on each frame, which causes jank.
+- **Layout thrashing** — Reading layout (`offsetHeight`, `getBoundingClientRect`) right after writing styles, again and again, forcing the browser to recalculate layout synchronously each time.
 
 ### Principles to Know
 

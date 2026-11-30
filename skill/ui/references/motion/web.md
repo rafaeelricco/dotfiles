@@ -37,10 +37,10 @@ costs more code and more risk than the one above.
 ## Performance
 
 - Set `transform` on the element itself; a CSS variable on a parent restyles every child.
-- Motion's `x` / `y` / `scale` are fine for pointer-driven motion on an idle page
-  (gliding hover, drag). While the page is busy — route change, loading, heavy
-  scripting — use the full `transform` string or CSS: `x`/`y` run per frame on the
-  main thread and drop frames when it's busy.
+- Motion's `x` / `y` / `scale` before `motion` 14.2, and `layout` / `layoutId` in every
+  version, run per frame on the main thread: fine on an idle page (gliding hover, drag),
+  but while the page is busy (route change, loading, heavy scripting) use the full
+  `transform` string or CSS. Details: `performance.md` → Where It Runs.
 - Values that change every frame → write `ref.current.style`, not React state.
 - `will-change: transform` only after you've seen the 1px shift at motion start.
 - Long lists → virtualize before animating rows.
@@ -81,7 +81,7 @@ With framer-motion / motion, `<MotionConfig reducedMotion="user">` at the app ro
 | `transform-origin: center` on a popover opened from a trigger                   | origin at the trigger               |
 | keyframes on toasts or toggles                                                  | a transition                        |
 | layout-driven `top` / `left` / `margin` / `padding` / `width` / `height` motion | `transform` / `opacity`             |
-| Motion's `x` / `y` / `scale` while the page is busy                             | full `transform` string, or CSS     |
+| Motion `x`/`y`/`scale` (< 14.2) or `layout` while the page is busy              | full `transform` string, or CSS     |
 | `:hover` with no media gate                                                     | hover + pointer query               |
 | no reduced-motion path                                                          | a gentler variant                   |
 | an occasional list or grid entering at once                                     | stagger (`laws.md` → Timing)        |

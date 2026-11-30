@@ -70,10 +70,9 @@ In a framework, keep the class names and the structure; only how it is rendered 
   height: 28px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.12);
-  will-change: transform;
 }
 
-/* Timings equal the moderate (160ms) and fast (80ms) tiers in ../fluid/system.md; literal here because the harness is standalone. */
+/* Timings here and on items equal the moderate (160ms) and fast (80ms) tiers in ../fluid/system.md; literal because the harness is standalone. */
 .proto-picker[data-ready] .proto-picker-highlight {
   transition:
     transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
@@ -99,7 +98,9 @@ In a framework, keep the class names and the structure; only how it is rendered 
   color: rgba(255, 255, 255, 0.55);
   font: inherit;
   cursor: pointer;
-  transition: color 80ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition:
+    color 80ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .proto-picker-item[data-active] {
