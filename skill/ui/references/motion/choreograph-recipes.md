@@ -139,7 +139,8 @@ const fadeDuration = useMemo(() => {
   transition={{ duration: 0.27, ease: [0.25, 1, 0.5, 1] }}
   style={{ overflow: "hidden" }}
 >
-  <div ref={ref}>
+  {/* Positioned, so the exiting view resolves against this box and stays clipped */}
+  <div ref={ref} style={{ position: "relative" }}>
     <AnimatePresence initial={false} mode="popLayout">
       <motion.div
         key={view}
