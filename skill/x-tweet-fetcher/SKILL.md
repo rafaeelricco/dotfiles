@@ -55,6 +55,8 @@ xtf --url https://x.com/user/status/123 --replies
 
 Backend selection: `--backend auto` (default, Nitter first then browser), `--backend nitter`, `--backend browser`.
 
+If the search route returns a challenge but a public mirror's profile loads, paginate the profile and `/<handle>/with_replies` using the rendered **Load more** links. Save each page before advancing and deduplicate across tabs by status ID. Stop after consecutive pages return no new IDs: a pinned post can recur under fresh cursors. Compare the union with the mirror's displayed count; report a mismatch as a coverage gap, not as proof of deleted posts or complete history. Check blank bodies for embedded X Articles.
+
 ## Lists & Articles (Browser)
 
 ```bash
