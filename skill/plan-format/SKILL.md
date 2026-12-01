@@ -1,9 +1,8 @@
 ---
 name: plan-format
 description: >
-  Plan code changes with focused diffs and an optional visual overview. Use
-  when planning a code change, writing a plan file, or presenting a plan for
-  approval.
+  Write code-change plans with focused diffs. Use when planning a code change,
+  writing a plan file, or presenting a plan for approval.
 ---
 
 # Plan Format
