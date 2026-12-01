@@ -15,6 +15,7 @@ Length follows what the reader must decide or do, not how much work you did. Fin
 7. Group long lists and rank them, most relevant first.
 
 Never write:
+
 - Openers: "Great question", "Sure!", "Let me…", "I'll…", "Looking at your…".
 - Closers: "Let me know if…", "Hope this helps", "If you want, I can…", "Feel free to ask".
 - Bonus tips or "by the way" sidebars.
