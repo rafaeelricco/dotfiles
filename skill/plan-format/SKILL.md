@@ -1,14 +1,12 @@
 ---
 name: plan-format
 description: >
-  How to write a plan: show every change as a real before/after diff, not
-  prose. Use when planning a code change, writing a plan file, or presenting a
-  plan for approval.
+  Plan code changes with focused diffs and an optional visual overview. Use
+  when planning a code change, writing a plan file, or presenting a plan for
+  approval.
 ---
 
 # Plan Format
-
-A plan is approved as diffs, not prose. Show every change as a real before/after diff.
 
 ## Mode
 
@@ -26,8 +24,8 @@ timeout, or an environment setting is not approval.
 
 Sections, in order — nothing else:
 
-1. **Context** — one or two sentences on why. Skip it when the request already says why.
-2. **Diffs** — every change, in apply order.
+1. **Context** — give the reason in one or two sentences if the request leaves it open. When readers would have to reconstruct a state change, handoff, or error path from several hunks, lead with the smallest useful view from [`show-me`'s format-selection guide](../show-me/references/format-selection.md). Use the same names in the visual and the diffs. Skip Context when neither the reason nor a visual is needed.
+2. **Diffs** — show the changes in apply order, using the rules below.
 3. **Verify** — the end state, the command or check that proves it, and what must not change.
 
 Open questions go inline at the decision they block, never in a section of their own. A skill that loads this one and names its own sections overrides this list.
@@ -36,22 +34,13 @@ Open questions go inline at the decision they block, never in a section of their
 
 - Existing files: ```diff blocks with real `-`/`+` lines, anchored to repo-relative `path:line`.
 - New files/tests: bold `path` (new) caption above the fence; whole file if under ~40 lines, else exported signatures + non-trivial logic, eliding boilerplate with `// ...`.
-- Test-pinned bodies: show the signature and the test that pins it literally; replace the body with one comment in the file's own syntax, `body: must pass <test path>`, plus `, same as <path:line>` when it copies an existing pattern. No test can pin it, or the change is a schema migration, data deletion, auth, payments, or production-data write → the body stays literal: what you cannot undo, you approve line by line.
+- Test-pinned bodies: show the signature and the test that pins the behavior as literal code. Replace implementation that the test fully determines with a comment in the file's own syntax, `body: must pass <test path>`. Add `, same as <path:line>` when it follows an existing pattern. Keep the body literal when tests cannot pin the behavior or the change involves schema migrations, data deletion, auth, payments, or production-data writes.
 - Moved files: `rename from` / `rename to`, plus diffs for reference updates.
 - Repeated edits: show the pattern once, then `Same pattern: path:line`.
-- Cleanup the change forces — removed imports, dead functions, obsolete tests — appears as a deletion diff too, never a prose note or a deferred "delete if…".
-- Every change is a diff; a `path:line — change X to Y` line or a prose description is not one. If a literal diff is infeasible (generated/binary/huge), give that file a representative excerpt of the transformation. The diff is the explanation.
+- Show required cleanup as deletion diffs, including removed imports, dead functions, and obsolete tests.
+- Keep conditions, contracts, ordering, and recovery behavior visible in literal hunks. Trim lines that carry no decision. For mechanical hunks that follow directly from a shown change, name the edit and list each affected `path:line`. Show exceptions in literal hunks.
+- If a literal diff is infeasible for a generated, binary, or very large file, show a representative excerpt of the transformation.
 
-## Patterns
+## Examples
 
-```diff
-# src/file.ts:12
--oldLine();
-+newLine();
-```
-
-**`src/new-file.ts` (new)**
-
-```ts
-export const value = true;
-```
+Read [worked plans for fictional projects](references/examples.md) for examples of how to choose a visual, focus the hunks, and verify the behavior under review. Use fictional code and paths for shareable examples.
