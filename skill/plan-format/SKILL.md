@@ -1,8 +1,8 @@
 ---
 name: plan-format
 description: >
-  Write code-change plans with focused diffs. Use when planning a code change,
-  writing a plan file, or presenting a plan for approval.
+  Write visual code-change plans with focused diffs. Use when planning a code
+  change, writing a plan file, or presenting a plan for approval.
 ---
 
 # Plan Format
@@ -23,11 +23,21 @@ timeout, or an environment setting is not approval.
 
 Sections, in order — nothing else:
 
-1. **Context** — give the reason in one or two sentences if the request leaves it open. When readers would have to reconstruct a state change, handoff, or error path from several hunks, lead with the smallest useful view from [`show-me`'s format-selection guide](../show-me/references/format-selection.md). Use the same names in the visual and the diffs. Skip Context when neither the reason nor a visual is needed.
+1. **Context** — open with the visual preview below. Give the reason in one or two sentences if the request leaves it open. If the user asks to omit the preview, include Context only when the reason needs explanation.
 2. **Diffs** — show the changes in apply order, using the rules below.
 3. **Verify** — the end state, the command or check that proves it, and what must not change.
 
 Open questions go inline at the decision they block, never in a section of their own. A skill that loads this one and names its own sections overrides this list.
+
+## Visual preview
+
+Lead every plan with a compact visual of what changes, including small edits and
+plans saved to a file. Use a before-and-after table for a single behavior change,
+a tree for structure, or Mermaid for interactions and state transitions. Use the
+same names in the visual and the diffs. If a caller dictates the sections, put the
+visual in its opening section. Honor a user request to omit the visual or use a
+specific format. For more options, consult [`show-me`'s format-selection guide](../show-me/references/format-selection.md)
+when available.
 
 ## Rules
 
