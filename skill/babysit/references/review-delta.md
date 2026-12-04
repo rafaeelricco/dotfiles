@@ -6,10 +6,7 @@ step. Not Report. Not a `show-me` PR recap. Post with `gh pr comment` from
 
 ## When
 
-After **Watch** clears **Wait gate** in `./flow-babysit.md`, before
-**Re-request**, once this cycle, when this cycle pushed at least one
-commit **and** Gather has a trusted non-PENDING review submission.
-Otherwise skip.
+Follow **Review delta** in `./flow-babysit.md`.
 
 ## Rounds
 
@@ -27,10 +24,10 @@ Order review submissions by `submitted_at`. One section per submission
 submission at or before its first comment time. If that login has no
 submission, use a login-only section (no foreign `commit_id`).
 
-Disposition per finding, from this cycle's Scope Gate and later
+Disposition per finding, from the push batch's Scope Gate and later
 Fixed / Already-fixed / Disagree / Skip replies (`created_at` > source):
 
-- **Fixed `<hash>`** — ADDRESS commit this cycle, or a Fixed /
+- **Fixed `<hash>`** — ADDRESS commit in the batch, or a Fixed /
   Already-fixed reply; omit `<hash>` when that reply had none
 - **Skipped** — SKIP / Skip reply; resolved
 - **Not applying** — SKIP / Disagree reply; leave open
