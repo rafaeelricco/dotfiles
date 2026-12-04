@@ -52,14 +52,13 @@ unpublished drafts — drop them and their inline comments.
 ## Checks
 
 ```bash
-gh pr checks N --json name,state,bucket,link,workflow || true
+gh pr checks N --json name,state,bucket,link,workflow
 ```
 
-`gh pr checks` exits non-zero when checks are pending or failing. Without
-`|| true` the command reads as an error on exactly the path that matters.
+`gh pr checks` can exit non-zero for pending or failing checks. Read its
+returned JSON and diagnostics before deciding whether the status read failed.
 
-Use **Wait gate** in `./flow-babysit.md` for pending work and continuation.
-Check results alone do not establish that reviews have finished.
+Use **Watch** in `./flow-babysit.md` for pending work and continuation.
 
 ## Failed job logs
 
