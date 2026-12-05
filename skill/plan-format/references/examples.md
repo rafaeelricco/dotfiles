@@ -6,8 +6,6 @@ The paths, code, and commands below belong to fictional projects. Each example s
 
 ### Context
 
-The upload form currently closes before the file store confirms the write. Keep the form open after a failed write so the user can retry with the same file.
-
 ```mermaid
 sequenceDiagram
     participant Form as Upload form
@@ -25,6 +23,8 @@ sequenceDiagram
         Note over Form: Keep the selected file and show the error
     end
 ```
+
+The upload form currently closes before the file store confirms the write. Keeping it open after a failed write lets the user retry with the same file.
 
 ### Diffs
 
@@ -63,8 +63,6 @@ Run `pnpm exec vitest run tests/upload-api.test.ts tests/upload-form.test.ts`. D
 
 ### Context
 
-An interrupted import should continue from its last saved row. A completed import should open its summary.
-
 ```text
 Open import
 ├─ No checkpoint → start at row 1
@@ -86,6 +84,12 @@ Open import
 Run `pnpm exec vitest run tests/import-open.test.ts`. With no checkpoint, expect row 1. With row 6 saved, expect row 7. With a complete checkpoint, expect the summary and zero calls to `startImport`.
 
 ## Show more recent files by default
+
+### Context
+
+| Setting                       | Before         | After           |
+| ----------------------------- | -------------- | --------------- |
+| Recent files shown by default | 5 newest files | 10 newest files |
 
 ### Diffs
 
