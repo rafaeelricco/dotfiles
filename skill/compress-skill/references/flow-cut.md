@@ -11,14 +11,16 @@ not a cut. No hypotheticals.
 ## Cut
 
 When the audit ran, its high- and medium-confidence `remove`, `rewrite`, and `move`
-findings are the first cuts, each justified by its finding. `add` and `flag` findings
+findings are the first cuts, each justified by its finding. A `move` to a script waits
+for extract: a rule leaves the text only after a test holds it. `add` and `flag` findings
 stay in the report: adding text is an edit, not a cut. Then sweep for what the audit
 does not target:
 
 Delete: no-ops, buzzwords, hedges, duplicates, explanations of the obvious,
 repeated examples of the same pattern, and bans on an output style that carry
 no reason and encode no product constraint — state the wanted behavior once,
-positively. Point at `--help` or a sibling file instead of restating it.
+positively. Text that `./flow-audit.md` "Test each line" sorts as owned elsewhere becomes
+one pointer to its owner (read that table when running alone).
 
 Keep: triggers, every behavioral constraint and scope restriction — including
 fragile-operation gates such as destructive commands, approvals, and auth —

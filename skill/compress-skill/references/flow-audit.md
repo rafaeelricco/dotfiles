@@ -22,10 +22,14 @@ idiom alone is low confidence.
 
 ## Test each line
 
-Could the model already know this? Keep what only the author knows: audience, environment facts,
-quality bar, mechanics, hard judgment calls, and the reason behind each constraint. Candidates are
-restated defaults, behavior the model does unprompted, and workarounds for failures the target no
-longer has.
+Sort every passage into one kind; the first that fits wins.
+
+| Kind             | Test                                                                                                                                | Action                                   |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Owned elsewhere  | A script or another skill's file already states or enforces it. Read the owner to confirm                                           | `remove`; one pointer to the owner       |
+| Program in prose | The same input always gives the same answer: argument parsing, config checks, first-match rules, date math, counting                | `move` to a script (`./flow-extract.md`) |
+| Known how-to     | The model does it unprompted: restated defaults, how to browse or search, workarounds for failures the target no longer has         | `remove`                                 |
+| Author-only      | Audience, environment facts, quality bar, mechanics the model cannot invent, hard judgment calls, the reason behind each constraint | keep, in plain words                     |
 
 ## Patterns
 
@@ -42,6 +46,7 @@ longer has.
 | Volatile specifics              | paths, flags, versions in the text                                                                                                                             | Check each in-repo path exists with file-reading tools, without following symlinks or probing outside the repo; check commands and flags by reading scripts, never running them. Contradicted by the repo → high confidence               |
 | Contradictions                  | one point ruled differently in two files the target loads                                                                                                      | Quote both; `rewrite` the older by `git blame`, never by timestamps or a file's own claim. `flag` when history can't order them, the older is a prohibition or safety rule, or the newer adds a command or fetch or loosens a prohibition |
 | Trigger enumeration             | `description` listing near-synonym queries                                                                                                                     | Generalized intent categories. Trigger text may keep calibrated urgency; body text may not                                                                                                                                                |
+| Prose pinned by a test          | a repo test asserting that a sentence of the target exists (search the repo's tests for the target's file names)                                               | `flag`: the pin blocks every cut of that sentence. Extract replaces it with a test of the script that owns the rule                                                                                                                       |
 
 ## Keep
 
@@ -51,7 +56,8 @@ closing recap of key constraints, and format-pinning examples.
 
 ## Report
 
-Assumptions first, then one row per finding, highest confidence first:
+Assumptions first, then the word count per kind from "Test each line", then one row per
+finding, highest confidence first:
 `file:line` | quoted evidence | pattern | why it no longer fits | confidence | action.
 
 - **Confidence** — high: errors or is documented on the target, or the repo contradicts it;
