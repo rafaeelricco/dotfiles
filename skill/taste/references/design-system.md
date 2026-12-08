@@ -26,7 +26,9 @@ The Token reference and Install both use this shorthand:
 - `--prefix-*: k=v; k=v` expands to `--prefix-k: v` for each pair. Each pair can carry `| dark`.
 - `#hex/N%` = `color-mix(in oklab, #hex N%, transparent)`.
 - `fluid(Apx→Bpx)` = `clamp(Apx, calc(Apx + ((B-A)/16) * ((100vw - 375px) / 66.5625)), Bpx)`.
-  This scales linearly from a 375px to a 1440px viewport.
+  This scales linearly from a 375px to a 1440px viewport. Use it only for sizes the site
+  scales over that range. When the site declares its own `clamp()` over a different range,
+  keep that `clamp()` as declared, and don't invent another shorthand.
 
 ## Sections, in order
 
