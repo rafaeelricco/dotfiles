@@ -8,7 +8,8 @@ user-invocable: false
 
 A taste is one recorded site in `<skill>/catalog/<name>/`. It is inspiration, never a copy:
 a build takes its structure, rhythm, tokens and motion, never its text, logos, pictures or code.
-`catalog/` is git-ignored, so recorded sites stay on this machine.
+`catalog/` is git-ignored, so recorded sites stay on this machine. Each record also writes
+`design-system.txt`, a single-file reference for building in its look (`references/design-system.md`).
 
 | Ask                              | Do                                          |
 | -------------------------------- | ------------------------------------------- |
