@@ -161,7 +161,8 @@ Look at every screenshot before writing. Then, following `extract.md` and `class
 3. one `motion/<id>.json` an effect, its `frames` from step 4;
 4. `site.json`;
 5. `review.md`;
-6. the site's entry in `<skill>/catalog/catalog.json` (create the file when missing).
+6. `design-system.txt`, following `design-system.md`;
+7. the site's entry in `<skill>/catalog/catalog.json` (create the file when missing).
 
 Check every file against its schema using an available Python with `jsonschema`. If unavailable,
 use `uv run --no-project --no-config --isolated --with jsonschema==4.23.0 python -I` to keep project
@@ -190,4 +191,5 @@ Attempt cleanup of the remaining owned resources even if one close fails.
 
 Completion requires validated output and verified cleanup. If cleanup fails, report the exact
 remaining resources and the failure; do not claim completion. Report the review path, capture
-limitations, and every `null` with its `why`.
+limitations, every `null` with its `why`, and the `design-system.txt` path with the sections
+it dropped.
