@@ -12,7 +12,8 @@ Else:
 
 1. **`SKILL.md`** — keep `name`, `description`, and existing optional frontmatter.
    Body is identity (one line), path resolve the skill already had, `Skill-local files:
-./references/* only.`, `Read ./references/flow-{stem}.md now.`,
+./references/* only.` (`./references/* and ./scripts/* only.` when the skill has
+   or extract adds `scripts/`), `Read ./references/flow-{stem}.md now.`,
    `Load each additional reference only when that flow names it.`
    `{stem}` = existing `flow-*.md` if there is one; else the skill name.
    No STOP tree here.
