@@ -1,7 +1,8 @@
 ---
 name: deliver
 description: >
-  Implement a task, verify it, open a GitHub PR, and follow its CI and review.
+  Implement a task, verify it, open a GitHub PR ready for review by default,
+  and follow its CI and review.
   Use when the user explicitly invokes $deliver for a task.
 ---
 
@@ -24,7 +25,9 @@ implementation without publication, run `verify` for behavior changes and stop.
    Carry design scenarios and expected outcomes into verification. Revisit
    the review if the design materially changes.
 3. Implement the requested change. Hand the task scope, starting snapshot,
-   design scenarios, and current check evidence to `create-pr`. Let it
+   design scenarios, current check evidence, and requested PR state to
+   `create-pr`. For new PRs, explicitly request **Ready for review** by
+   default. Use `--draft` only when the user asks for a draft. Let `create-pr`
    verify the scoped result and handle commits, PR description, and
    publication. Reuse evidence for an identical candidate.
 4. After publication, invoke `babysit` with the PR URL, task scope, and
