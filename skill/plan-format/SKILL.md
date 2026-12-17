@@ -1,7 +1,8 @@
 ---
 name: plan-format
 description: >
-  Write visual code-change plans with focused diffs. Use when planning a code
+  Write visual code-change plans with file trees, types, function signatures,
+  behavior diagrams and focused diffs when useful. Use when planning a code
   change, writing a plan file, or presenting a plan for approval.
 ---
 
@@ -21,35 +22,41 @@ timeout, or an environment setting is not approval.
 
 ## Shape
 
-Sections, in order — nothing else:
+Use these sections in order for chat and saved plans.
 
-1. **Context** — open with the visual preview below. Give the reason in one or two sentences if the request leaves it open. If the user asks to omit the preview, include Context only when the reason needs explanation.
-2. **Diffs** — show the changes in apply order, using the rules below.
-3. **Verify** — the end state, the command or check that proves it, and what must not change.
+1. **Context** — Open with a compact visual of the proposed change, even for small edits. Explain why in one or two sentences when needed.
+2. **Changes** — Group changes by responsibility and present them in dependency order. Show who owns what, how the parts interact and what behavior changes.
+3. **Verify** — Give the command or check, the expected result and what must stay unchanged. Describe test cases as inputs and outcomes.
 
-Open questions go inline at the decision they block, never in a section of their own. A skill that loads this one and names its own sections overrides this list.
+Put open questions beside the decisions they block. If a caller specifies sections,
+use those and put the visual in the opening section. Honor requests for a particular
+format or no visual. When skipping the visual, omit Context if the reason is clear.
 
-## Visual preview
+## Choose the visual
 
-Lead every plan with a compact visual of what changes, including small edits and
-plans saved to a file. Use a before-and-after table for a single behavior change,
-a tree for structure, or Mermaid for interactions and state transitions. Use the
-same names in the visual and the diffs. If a caller dictates the sections, put the
-visual in its opening section. Honor a user request to omit the visual or use a
-specific format. For more options, consult [`show-me`'s format-selection guide](../show-me/references/format-selection.md)
-when available.
+Use the smallest view that explains the decision. Add another only when it answers
+a different question. Keep names consistent and avoid restating the visual.
 
-## Rules
+| Decision                            | Useful view                                                        |
+| ----------------------------------- | ------------------------------------------------------------------ |
+| File structure and ownership        | Annotated file tree, expandable for large refactors when available |
+| Moves, merges, renames and removals | Current path or symbol → destination or reason for deletion        |
+| Functions and data models           | Typed signatures and relevant type definitions                     |
+| State and dependencies              | Mermaid state diagram or dependency graph                          |
+| Execution order and effects         | Call tree or sequence diagram                                      |
+| UI composition                      | Component tree                                                     |
+| Business rules and recovery         | Decision table or short pseudocode                                 |
+| Small behavior change               | Before/after table or focused diff                                 |
 
-- Existing files: ```diff blocks with real `-`/`+` lines, anchored to repo-relative `path:line`.
-- New files/tests: bold `path` (new) caption above the fence; whole file if under ~40 lines, else exported signatures + non-trivial logic, eliding boilerplate with `// ...`.
-- Test-pinned bodies: show the signature and the test that pins the behavior as literal code. Replace implementation that the test fully determines with a comment in the file's own syntax, `body: must pass <test path>`. Add `, same as <path:line>` when it follows an existing pattern. Keep the body literal when tests cannot pin the behavior or the change involves schema migrations, data deletion, auth, payments, or production-data writes.
-- Moved files: `rename from` / `rename to`, plus diffs for reference updates.
-- Repeated edits: show the pattern once, then `Same pattern: path:line`.
-- Show required cleanup as deletion diffs, including removed imports, dead functions, and obsolete tests.
-- Keep conditions, contracts, ordering, and recovery behavior visible in literal hunks. Trim lines that carry no decision. For mechanical hunks that follow directly from a shown change, name the edit and list each affected `path:line`. Show exceptions in literal hunks.
-- If a literal diff is infeasible for a generated, binary, or very large file, show a representative excerpt of the transformation.
+For more options, consult [show-me’s format-selection guide](../show-me/references/format-selection.md) when available.
+
+## How much code to show
+
+- **Omit function bodies by default**, even for new files, short functions and tests. Show the relevant names, parameters, return types and dependencies. Include complete type definitions when their shape drives the decision.
+- Use repo-relative paths and relevant `path:line` anchors for existing code. Identify additions, moves, merges, removals and cleanup explicitly. Show repeated changes once and name the affected locations and exceptions.
+- Make conditions, side effects, ordering, failure and recovery visible. For authorization, payments, migrations, data deletion and production writes, spell out the exact conditions and safeguards.
+- When exact syntax matters, show the smallest useful excerpt or a focused `diff` with real removed and proposed lines. If the user requests full code or a full diff, show it for the requested scope.
 
 ## Examples
 
-Read [worked plans for fictional projects](references/examples.md) for examples of how to choose a visual, focus the hunks, and verify the behavior under review. Use fictional code and paths for shareable examples.
+See [six worked plans](references/examples.md) for examples of choosing the level of detail. Use fictional paths, code and commands in shareable examples.
