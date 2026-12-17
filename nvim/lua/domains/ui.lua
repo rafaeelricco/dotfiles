@@ -377,6 +377,15 @@ return {
       -- Show dotfiles (toggle with `g.`)
       view_options = {
         show_hidden = true,
+        -- Oil renders each symlink and its target on one buffer line.
+        -- Hide multiline targets so saving other edits leaves those links intact.
+        is_always_hidden = function(name, bufnr)
+          local url = vim.api.nvim_buf_get_name(bufnr)
+          local entry = require("oil.cache").list_url(url)[name]
+          local meta = entry and entry[require("oil.constants").FIELD_META]
+          local target = meta and meta.link or ""
+          return target:find("\n", 1, true) ~= nil
+        end,
       },
     },
   },
