@@ -1,17 +1,15 @@
 ---
 name: stupid-code
 description: >
-  Encode domain rules, states, and transitions in types so invalid states are
-  hard to write and code reads in one pass: small flat functions, functional
-  names, the simplest design, no defensive checks. Use when writing,
-  refactoring, or reviewing application code, or when asked for simple, tiny,
-  or "stupid" code.
+  Use for application code in any language, including architecture plans,
+  implementation, debugging, refactoring, reviews and requests for simple,
+  tiny or "stupid" code. Apply type-safe functional programming with pure
+  functions and explicit effects. Run parallel agents for independent work.
+  Includes frontend and backend guidance and conventions for `@lib` and `@ui`.
 ---
 
 # Stupid code
 
-Code whose types carry the domain rules, so a reviewer can trust it in one read.
-
-Skill-local files: ./references/* only.
-Read ./references/flow-stupid-code.md now.
-Load each additional reference only when that flow names it.
+Read [the workflow](references/flow.md) first, including for plans and reviews.
+Follow its steps and the routes that match the task. Load a linked reference only for the behavior it covers.
+For a change across app and server, follow the relevant routes on both sides.

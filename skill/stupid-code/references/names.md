@@ -8,18 +8,11 @@ Readers trust the name before they read the body.
   `totalOf(order)`, not `getTotal`.
 - Verbs only for effects: `saveOrder`, `sendEmail`. They show where the code
   touches the outside world.
-- Edge conversions: `parseOrder`, `toDto`, `fromRow`.
+- Edge conversions: `parseOrder`, `toDto`, `fromRow`, or the schema the
+  project uses to decode and encode.
 - Predicates: `isExpired`, `hasAccess`.
 - Vague words (`handle`, `process`, `manage`, `data`, `info`, `util`) mean the
   thing has no single job yet. Find the job first.
-
-## Examples
-
-| Before                    | After                                      | Why                           |
-| ------------------------- | ------------------------------------------ | ----------------------------- |
-| `getInitialState(config)` | `initialState(config)`                     | Pure: named for the value     |
-| `getValues(form)`         | `valuesOf(form)`                           | Pure: "x of y"                |
-| `checkExpired(token)`     | `isExpired(token)`                         | Predicate reads as a question |
-| `handleSpeechFailure(f)`  | `restartSpeech(f)` / `showSpeechError(f)`  | Name the effect it has        |
-| `processOrder(body)`      | `parseOrder` → `saveOrder` → `sendReceipt` | "process" hid three jobs      |
-| `userData`, `orderInfo`   | `user`, `order`                            | `data` and `info` add nothing |
+- Read a module name with its folder. Use a short noun for a concept (`orders/projection/titles`) and a
+  verb and object for an action (`orders/command/renameOrder`). Keep the part that distinguishes neighboring
+  modules. A suffix such as `.store` earns its place only when the module actually builds a store.
