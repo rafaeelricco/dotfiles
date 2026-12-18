@@ -2,60 +2,53 @@
 
 ## Scope
 
-Use the project's language, types and tools. In plan or review mode, keep all work read-only and return a
-concrete plan or prioritized findings with risks. Preserve the requested scope throughout.
+Use the project's language, types and tools. Stay within scope. Keep plans and reviews read-only.
+Return a concrete plan or prioritized findings with risks.
 
-## Run swarms
+## Parallel work
 
-As the lead, launch subagents in parallel by default whenever tasks or review questions are independent.
-This includes plans and reviews. A single file can have independent questions about its transitions and its
-callers. Work locally for an indivisible task or when the user asks you to work alone.
+Keep indivisible or small, cohesive tasks local. Otherwise parallelize independent work by default, including plans,
+reviews and distinct questions about one file. When asked to work alone or delegation is unavailable
+or disallowed, cover the same questions locally and say so.
 
-- Give each agent a distinct question or file set, the behavior to preserve, the requested mode and this skill.
-  Agents apply the coding rules without spawning more agents.
-- For implementation, give each file one writer. Keep shared contracts and integration with the lead.
-  If edits overlap, parallelize read-only investigation or review instead.
-- Work on the remaining scope, then collect the results, resolve disagreements against the code and verify the
-  combined result. For changes across boundaries, have a different agent check the integration. State what
-  ran in parallel. If delegation is unavailable or disallowed, cover the same questions locally and say so.
+- Give each worker this skill, the mode, behavior to preserve and a distinct question or file set.
+  Workers never delegate. Assign one writer per file. Where edits overlap, parallelize investigation or review.
+- The lead owns shared contracts and integration. Complete remaining work, collect results, resolve
+  disagreements against the code and verify the combined result. Have another agent check cross-boundary
+  integration. Report what ran in parallel.
 
 ## Steps
 
-1. **Model** real states, legal transitions and the narrowest inputs so the types enforce the domain. Read [types](types.md).
-2. **Parse** outside data once into the precise type at the [edge](edge.md).
-3. **Decide** with pure functions. Pass in all facts, including the current time or a generated id. Return a
-   value, a new state or a typed description of work without mutating inputs or reading ambient state.
-4. **Run effects explicitly.** A named outer function reads inputs, calls the decision and performs the work.
-   Pass it the clock, randomness, storage or service functions it uses. A straight-line call needs no effect
-   framework.
-5. **Name** each value or effect for what it represents. Read [names](names.md).
-6. **Write** flat [functions](functions.md) that cover every state.
-7. **Review** with the list below. If a type admits an impossible state, fix the type and remove the check.
-   If the type is outside scope, keep the guard and name the invariant.
+1. **Understand** observable behavior. Preserve it unless asked to change it. Reproduce bugs first when
+   feasible. Protect uncertain behavior with focused tests before refactoring.
+2. **Model** legal transitions and narrow inputs to make illegal states unrepresentable.
+   Remove guards the types rule out. For out-of-scope types, keep the guard and name the invariant.
+3. **Parse** external data once at entry into precise types.
+4. **Decide** in a pure functional core. Pass facts including time and generated IDs.
+   Return values, new states or typed work without mutating inputs or reading ambient state.
+5. **Run effects** in a named imperative shell. Pass in the clock, randomness, storage or services it uses.
+   Read inputs, call the decision and perform the work. Direct calls need no framework.
+6. **Simplify** for local understanding. Prefer deletion and derived values. Give each responsibility one owner. Keep related logic together.
+   Add abstractions only when they reduce complexity. Comment on purpose or rationale because narration drifts.
+7. **Verify** edits with relevant type checks and tests. Test decisions with plain values and effects separately,
+   including failure and cancellation where applicable. Report unverified behavior. Stop when the task is complete.
 
-## Route
+Explain skipped steps when they don't fit and continue.
 
-- A function that can fail, a thrown or caught value → [errors](errors.md)
+## Routes
+
+- Domain states, transitions, narrow inputs → [types](types.md)
+- External data → [edge](edge.md)
+- Naming values and effects → [names](names.md)
+- Function structure and exhaustive matches → [functions](functions.md)
+- Any possible failure (return expected failures as typed values), throw or catch → [errors](errors.md)
 - State, async work, retries or cleanup → [effects](effects.md)
-- Features, stores, server operations, dependencies or file layout in any stack → [ownership](ownership.md)
+- Features, stores, server operations, dependencies or layout in any stack → [ownership](ownership.md)
 - TypeScript → [typescript](typescript.md)
-- Code using the shared `@lib` or `@ui` → add only the matching [stack conventions](stack.md).
+- Shared `@lib` or `@ui` → [stack conventions](stack.md)
 
 ## Review
 
-1. Does any check or fallback guard a state the type could rule out?
-2. Is outside data parsed exactly once, where it enters?
-3. Does every match handle every case, with no `default` that swallows a new one?
-4. Does each name say what the value is, or which effect the function has?
-5. Does the top function read as a list of steps?
-6. Can a test check the decision with plain values, without starting a UI, clock, network or database?
-7. For edits, run the relevant type checks and tests. Exercise the effect boundary separately, including
-   failure and cancellation where applicable. Report any unverified behavior.
-
-## Rules
-
-- When a step does not fit, explain why and continue.
-- Build only what the task needs. Extra parameters, layers and fallback paths cost review and maintenance.
-- Among workable designs, choose the fewest moving parts and checks.
-- A comment says what a module is for, or why the code is shaped this way. Never narrate what the next lines do: that
-  drifts with the code.
+Check each applicable step. Do names reveal values and effects? Does the top function read as flat steps?
+Does every match cover all cases without a default hiding new ones? Can decisions be tested without a UI,
+clock, network or database? What checks, parameters or layers can go?
