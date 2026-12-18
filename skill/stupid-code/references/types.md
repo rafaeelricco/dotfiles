@@ -10,8 +10,7 @@ with tagged unions. `Id<Tag>`, `Maybe`, `Result`, `POSIX` (an instant) and
   never means. Make it unrepresentable. The compiler checks a type; a reader
   has to check every guard, and copied guards drift apart.
 - Model each concept as its real states, each carrying only its own data.
-- Model each allowed change as a function from one state to the next. A change
-  with no function can't happen.
+- Type each transition from its required source state to its destination.
 - Give each function the narrowest type it needs, so the caller proves the
   precondition instead of the function checking it.
 - Preserve that proof through the call chain. Infer types from the schema or contract that owns the shape.
@@ -80,7 +79,10 @@ Represent a cache miss once so defaults cannot fabricate tracked fields.
 ```ts
 type Entry = { type: "untracked" } | { type: "tracked"; version: Version; pending: boolean; readAt: POSIX };
 
-const entryOf = (id: Id<"Doc">): Entry => cache.get(id) ?? { type: "untracked" };
+const entryOf = (entry: Entry | undefined): Entry => entry ?? { type: "untracked" };
+
+// The caller owns the cache.
+const entry = entryOf(cache.get(id));
 ```
 
 ## Impossible values
