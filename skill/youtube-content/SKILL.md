@@ -1,9 +1,6 @@
 ---
-name: youtube-content
-description: >
-  Summarize, transcribe, or reformat a YouTube video. When the user supplies
-  a list of videos, collect their timestamped transcripts into a persistent
-  local corpus and report coverage for each video.
+name: "youtube-content"
+description: "Summarize, transcribe, or reformat a YouTube video. When the user supplies a list of videos, collect their timestamped transcripts into a persistent local corpus and report coverage for each video."
 license: MIT (adapted from Hermes Agent, Copyright (c) 2025 Nous Research)
 ---
 

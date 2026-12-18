@@ -1,8 +1,6 @@
 ---
-name: x-tweet-fetcher
-description: >
-  Fetch tweets, replies, timelines, searches, Lists, and Articles from X
-  without login or API keys.
+name: "x-tweet-fetcher"
+description: "Fetch tweets, replies, timelines, searches, Lists, and Articles from X without login or API keys."
 disable-model-invocation: true
 ---
 

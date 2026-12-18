@@ -1,9 +1,6 @@
 ---
-name: unslop
-description: >
-  Cut AI tells from any writing and rewrite text without changing its facts.
-  Use when writing or editing prose, replies, docs, PR text, or the user's own
-  drafts.
+name: "unslop"
+description: "Cut AI tells from any writing and rewrite text without changing its facts. Use when writing or editing prose, replies, docs, PR text, or the user's own drafts."
 ---
 
 # Unslop

@@ -113,11 +113,45 @@ dotfiles_source_for_target() {
   return 1
 }
 
+dotfiles_discover_aside() {
+  local root account
+  DOTFILES_ASIDE_DIRS=()
+  root="$(cd "${HOME}" && pwd -P)/.aside"
+  [ -d "${root}/u" ] && [ ! -L "${root}" ] && [ ! -L "${root}/u" ] || return 0
+  for account in "${root}"/u/*; do
+    [[ "${account##*/}" =~ ^[0-9]+$ ]] || continue
+    [ -d "${account}/skills" ] && [ ! -L "${account}" ] && [ ! -L "${account}/skills" ] || continue
+    [ ! -L "${account}/skills/user" ] || continue
+    [ ! -e "${account}/skills/user" ] || [ -d "${account}/skills/user" ] || continue
+    DOTFILES_ASIDE_DIRS+=("${account}/skills/user")
+  done
+}
+
+dotfiles_recheck_aside() {
+  local before="${DOTFILES_ASIDE_DIRS[*]}"
+  dotfiles_discover_aside
+  [ "${DOTFILES_ASIDE_DIRS[*]}" = "${before}" ] || dotfiles_die "Aside accounts changed during confirmation; rerun the command"
+}
+
+dotfiles_link_recorded() {
+  local i
+  for i in "${!DOTFILES_LINK_DESTS[@]}"; do
+    if [ "${DOTFILES_LINK_DESTS[i]}" = "$1" ] && [ "${DOTFILES_LINK_TARGETS[i]}" = "$2" ]; then return 0; fi
+  done
+  return 1
+}
+
 dotfiles_link_shape_valid() {
   local dest="$1" target="$2" leaf root known
   dotfiles_path_is_home_child "${dest}" || return 1
   dotfiles_source_for_target "${target}" || return 1
   leaf="$(basename "${dest}")"
+  for known in "${DOTFILES_ASIDE_DIRS[@]}"; do
+    [ "${dest%/*}" = "${known}" ] || continue
+    [[ "${leaf}" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || return 1
+    case "${target}" in */skill/"${leaf}") return 0 ;; esac
+    return 1
+  done
   for root in "${CLAUDE_CONFIG_DIR:-${HOME}/.claude}" "${CODEX_HOME:-${HOME}/.codex}" \
     "${GROK_HOME:-${HOME}/.grok}" "${HERMES_HOME:-${HOME}/.hermes}" \
     "${HOME}/.agents" "${HOME}/.cursor" "${HOME}/.claude"; do
@@ -377,6 +411,7 @@ dotfiles_import_legacy() {
 }
 
 dotfiles_state_load() {
+  dotfiles_discover_aside
   [ "${DOTFILES_STATE_LOADED}" -eq 0 ] || return 0
   dotfiles_load_v2
   dotfiles_import_legacy

@@ -1,9 +1,6 @@
 ---
-name: in-your-own-words
-description: >
-  Restate in your own words the user's goal and the problem they are trying to
-  solve. Use for /in-your-own-words, or when another skill needs the intent
-  stated before it starts.
+name: "in-your-own-words"
+description: "Restate in your own words the user's goal and the problem they are trying to solve. Use for /in-your-own-words, or when another skill needs the intent stated before it starts."
 ---
 
 # In your own words

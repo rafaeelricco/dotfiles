@@ -39,7 +39,8 @@ Available skills: $($skills -join ' ')
 Options: -DryRun / --dry-run, -Help / -h / --help,
          -SkipClaude / --skip-claude, -SkipCodex / --skip-codex,
          -SkipGrok / --skip-grok, -SkipCursor / --skip-cursor,
-         -SkipHermes / --skip-hermes, -SkipTerminal / --skip-terminal
+         -SkipHermes / --skip-hermes, -SkipAside / --skip-aside,
+         -SkipTerminal / --skip-terminal
 
 The verified bundle cache defaults to $((Get-RemoteDotfilesHome)). DOTFILES_HOME overrides it.
 "@ | Write-Host
@@ -66,7 +67,8 @@ function Assert-RemoteDotfilesArguments {
         $lower = $argument.ToLowerInvariant()
         if ($lower -in @('-help', '-h', '--help', '-dryrun', '--dry-run', '-skipclaude', '--skip-claude',
                 '-skipcodex', '--skip-codex', '-skipgrok', '--skip-grok', '-skipcursor', '--skip-cursor',
-                '-skiphermes', '--skip-hermes', '-skipterminal', '--skip-terminal')) { continue }
+                '-skiphermes', '--skip-hermes', '-skipaside', '--skip-aside',
+                '-skipterminal', '--skip-terminal')) { continue }
         if ($lower -match '^(-yes|-y|--yes|-override|--override|-local|--local|-dir(?:$|:|=)|--dir(?:$|=)|-skills|--skills)$') {
             throw "removed option '$argument'. Skill names are positional; run install.ps1 -Help for usage."
         }

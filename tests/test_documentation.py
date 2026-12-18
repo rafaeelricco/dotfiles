@@ -1,4 +1,5 @@
 """Keep published installation instructions aligned with the CLI contract."""
+import json
 from pathlib import Path
 import re
 import unittest
@@ -42,6 +43,16 @@ class Documentation(unittest.TestCase):
                     with self.subTest(document=name, block=block):
                         self.assertIsNone(removed.search(block))
                         self.assertNotIn("raw.githubusercontent.com/rafaeelricco/dotfiles/main/", block)
+
+    def test_aside_skill_frontmatter(self):
+        for path in (ROOT / "skill").glob("*/SKILL.md"):
+            header = path.read_text(encoding="utf-8").split("\n---", 1)[0]
+            with self.subTest(skill=path.parent.name):
+                fields = dict(re.findall(r"^(name|description): (.+)$", header, re.M))
+                self.assertEqual(json.loads(fields["name"]), path.parent.name)
+                description = json.loads(fields["description"])
+                self.assertIsInstance(description, str)
+                self.assertTrue(description.strip())
 
     def test_named_skills_are_available_in_selective_installs(self):
         skills = {path.parent.name: path for path in (ROOT / "skill").glob("*/SKILL.md")}

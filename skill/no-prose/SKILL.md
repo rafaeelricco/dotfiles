@@ -1,5 +1,5 @@
 ---
-name: no-prose
+name: "no-prose"
 description: "Audit agent-facing prose (skills, AGENTS.md, CLAUDE.md, rules, specs): replace rules a check can enforce with code, types, lints, or tests, shorten what stays without changing behavior, turn a skill's SKILL.md into a short router, and keep surviving prose only if it wins a blinded ablation. Any step alone on request (audit | cut | extract | router | enforce | ablate)."
 argument-hint: "<skill-dir or path>"
 disable-model-invocation: true

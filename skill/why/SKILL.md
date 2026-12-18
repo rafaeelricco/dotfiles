@@ -1,9 +1,6 @@
 ---
-name: why
-description: >
-  Explain why code is shaped the way it is: design rationale, why Y was picked,
-  where a number or threshold came from, regressions and postmortems. Returns a
-  cited read on decisions and tradeoffs. Use how for runtime behavior.
+name: "why"
+description: "Explain why code is shaped the way it is: design rationale, why Y was picked, where a number or threshold came from, regressions and postmortems. Returns a cited read on decisions and tradeoffs. Use how for runtime behavior."
 ---
 
 # Why

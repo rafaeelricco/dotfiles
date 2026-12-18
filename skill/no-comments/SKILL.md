@@ -1,10 +1,6 @@
 ---
-name: no-comments
-description: >
-  Have a fresh reviewer that did not write the code delete comments in scope,
-  fix the accepted findings at the root, and offer type, test, or lint
-  encodings for constraints the comments claimed. Use for /no-comments or
-  before review.
+name: "no-comments"
+description: "Have a fresh reviewer that did not write the code delete comments in scope, fix the accepted findings at the root, and offer type, test, or lint encodings for constraints the comments claimed. Use for /no-comments or before review."
 disable-model-invocation: true
 requires: architect why
 ---

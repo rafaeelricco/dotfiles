@@ -1,7 +1,7 @@
 # dotfiles
 
 My shared coding-agent skills, instructions, and development configuration.
-Skills are linked into detected Claude Code, Codex, Grok, Cursor, and Hermes installations.
+Skills are linked into detected Claude Code, Codex, Grok, Cursor, Hermes, and Aside installations.
 
 ## Install a skill
 
@@ -38,6 +38,8 @@ curl -fsSL https://r1cco.com/dotfiles/install.sh | bash -s -- --help
 ## Full setup
 
 Omit the skill names to install all skills and shared agent instructions.
+Aside receives skills in every initialized account. Use `--skip-aside` in Bash
+or `-SkipAside` in PowerShell to skip all Aside accounts.
 On Windows, full setup also copies the PowerShell profile when absent, links
 the theme, and applies managed Windows Terminal settings.
 

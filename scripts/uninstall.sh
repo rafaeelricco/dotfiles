@@ -43,6 +43,7 @@ build_plan() {
   for dir in "${DOTFILES_DIRS[@]}"; do
     dotfiles_path_is_home_child "${dir}" || continue
     [ "${dir}" != "${HOME}" ] || continue
+    [ "$(dotfiles_canonical_target "${dir}")" = "${dir}" ] || continue
     UNINSTALL_DIRS+=("${dir}")
   done
 }
@@ -108,6 +109,7 @@ main() {
   render_plan
   if [ "${DRY_RUN}" -eq 1 ]; then echo "--dry-run: no changes made."; return 0; fi
   confirm_plan || return 0
+  dotfiles_recheck_aside
   remove_plan
   echo "Dotfiles links uninstalled; source trees, bundles, copied profiles, and backups were preserved."
 }
