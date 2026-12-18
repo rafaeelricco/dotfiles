@@ -1,18 +1,11 @@
 ---
 name: architect
-description: >
-  Design the shape before code: types, signatures, state ownership, and module
-  boundaries, using stupid-code's rules, then have it challenged before the
-  first affected edit. Use for /architect, "design this", or a change to a
-  shared contract, state transitions, the source of truth, or behavior across
-  process or runtime boundaries.
-requires: stupid-code arena interrogate verify
+description: "Sketch types, signatures, and module structure before code, then stay in the loop while implementation fills in. Use for /architect, 'architect this', 'design this', or non-trivial work where jumping to code would lock in the wrong shape."
+requires: arena
 ---
 
 # Architect
 
-Skill-local files: `./references/*` only. Other skills are named, never
-linked by path.
+Before writing code, trace every system the change touches, then sketch two different shapes for it (types, signatures, module boundaries) and pick the one where each piece of state has one owner, each task has one way to do it, and callers need to know least. Redesign instead of patching if workarounds repeat.
 
-Read [the flow](./references/flow-architect.md) now. Load each additional
-reference only when the flow names it.
+For a large or contested design, run the **arena** skill instead of sketching alone.

@@ -58,17 +58,17 @@ skills remain linked. Duplicate dependencies are installed once.
 
 The source of truth is the `requires:` line in each skill's `SKILL.md` frontmatter.
 
-| Selected skill      | Direct companions                                    |
-| ------------------- | ---------------------------------------------------- |
-| `deliver`           | `create-pr`, `babysit`, `verify`, `architect`        |
-| `babysit`           | `verify`, `create-pr`, `blast-radius`                |
-| `create-pr`         | `verify`, `interrogate`, `technical-writing`         |
-| `technical-writing` | `unslop`                                             |
-| `architect`         | `stupid-code`, `arena`, `interrogate`, `verify`      |
-| `interrogate`       | `in-your-own-words`                                  |
-| `blast-radius`      | `unslop`                                             |
-| `teach`             | `how`, `why`, `unslop`                               |
-| `no-comments`       | `architect`, `why`                                   |
+| Selected skill      | Direct companions                             |
+| ------------------- | --------------------------------------------- |
+| `deliver`           | `create-pr`, `babysit`, `verify`, `architect` |
+| `babysit`           | `verify`, `create-pr`, `blast-radius`         |
+| `create-pr`         | `verify`, `interrogate`, `technical-writing`  |
+| `technical-writing` | `unslop`                                      |
+| `architect`         | `arena`                                       |
+| `interrogate`       | `in-your-own-words`                           |
+| `blast-radius`      | `unslop`                                      |
+| `teach`             | `how`, `why`, `unslop`                        |
+| `no-comments`       | `architect`, `why`                            |
 
 Companion installation includes transitive dependencies and conditional workflow
 steps such as commits.

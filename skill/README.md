@@ -27,13 +27,13 @@ Skills in this folder, grouped by when you reach for them.
 
 ## Design and build
 
-| Skill                               | Use it when                                                                                                                                                                                      | Starts  | Requires    |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ----------- |
-| [architect](architect/SKILL.md)     | A change touches a shared contract, state transitions, the source of truth, or a process or runtime boundary. It designs the types and boundaries before the first edit and has them challenged. | `auto`  | stupid-code |
-| [stupid-code](stupid-code/SKILL.md) | You write, debug, refactor, or review application code in any language. It applies type-safe functional programming and the frontend, backend, `@lib`, and `@ui` conventions.                    | `auto`  |             |
-| [ui](ui/SKILL.md)                   | You build or review motion, gestures, UI components, a landing page, Expo, or Swift code, or you pick a UI library.                                                                              | `auto`  |             |
-| [arena](arena/SKILL.md)             | One attempt at a non-trivial artifact or design would lock in the wrong shape. N candidates run in parallel, and the best parts merge into one base.                                             | `auto`  |             |
-| [swarm](swarm/SKILL.md)             | You want parallel coverage, races, gauntlets, or exploration. N workers run in parallel and return one report.                                                                                   | `/name` |             |
+| Skill                               | Use it when                                                                                                                                                                             | Starts  | Requires |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | -------- |
+| [architect](architect/SKILL.md)     | Non-trivial work where jumping to code would lock in the wrong shape. It traces the systems involved, sketches two shapes, and picks the simpler one, or runs arena for a large design. | `auto`  | arena    |
+| [stupid-code](stupid-code/SKILL.md) | You write, debug, refactor, or review application code in any language. It applies type-safe functional programming and the frontend, backend, `@lib`, and `@ui` conventions.           | `auto`  |          |
+| [ui](ui/SKILL.md)                   | You build or review motion, gestures, UI components, a landing page, Expo, or Swift code, or you pick a UI library.                                                                     | `auto`  |          |
+| [arena](arena/SKILL.md)             | One attempt at a non-trivial artifact or design would lock in the wrong shape. N candidates run in parallel, and the best parts merge into one base.                                    | `auto`  |          |
+| [swarm](swarm/SKILL.md)             | You want parallel coverage, races, gauntlets, or exploration. N workers run in parallel and return one report.                                                                          | `/name` |          |
 
 ## Check a change
 
