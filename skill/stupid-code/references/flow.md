@@ -38,6 +38,7 @@ callers. Work locally for an indivisible task or when the user asks you to work 
 - A function that can fail, a thrown or caught value → [errors](errors.md)
 - State, async work, retries or cleanup → [effects](effects.md)
 - Features, stores, server operations, dependencies or file layout in any stack → [ownership](ownership.md)
+- TypeScript → [typescript](typescript.md)
 - Code using the shared `@lib` or `@ui` → add only the matching [stack conventions](stack.md).
 
 ## Review

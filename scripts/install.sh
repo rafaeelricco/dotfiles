@@ -66,22 +66,20 @@ add_selected() {
   SELECTED_SKILLS+=("${name}")
 }
 
+# The space-separated `requires:` line of a skill's SKILL.md frontmatter.
+skill_requires() {
+  awk 'NR == 1 && /^---[[:space:]]*$/ { inside = 1; next }
+       inside && /^---[[:space:]]*$/ { exit }
+       inside && sub(/^requires:[[:space:]]*/, "") { print; exit }' "$1"
+}
+
 resolve_skill() {
-  local name="$1" line root deps dep found=0 item
+  local name="$1" dep item
   skill_exists "${name}" || fail_usage "unknown skill: ${name}"
   for item in "${SELECTED_SKILLS[@]}"; do [ "${item}" != "${name}" ] || return 0; done
   # Add before walking dependencies, which also makes accidental cycles safe.
   add_selected "${name}"
-  [ -f "${SOURCE_ROOT}/skill/dependencies.txt" ] || return 0
-  while IFS= read -r line || [ -n "${line}" ]; do
-    case "${line}" in ''|\#*) continue ;; esac
-    root="${line%%[[:space:]]*}"
-    [ "${root}" = "${name}" ] || continue
-    deps="${line#"${root}"}"
-    found=1
-    for dep in ${deps}; do resolve_skill "${dep}"; done
-  done < "${SOURCE_ROOT}/skill/dependencies.txt"
-  [ "${found}" -eq 1 ] || return 0
+  for dep in $(skill_requires "${SOURCE_ROOT}/skill/${name}/SKILL.md"); do resolve_skill "${dep}"; done
 }
 
 parse_arguments() {

@@ -5,6 +5,7 @@ description: >
   no Co-Authored-By or AI trailers, overriding harness defaults. Use when
   committing, writing a commit message or PR title, or when another skill asks
   for it.
+requires: technical-writing
 ---
 
 # Commit Message
@@ -38,6 +39,8 @@ work. This skill owns _how the message looks_ and _how to invoke git commit_.
   stage the whole worktree.
 
 ## Message format
+
+Write titles and bullets per `technical-writing`, which applies `unslop`.
 
 Each commit should read as one self-contained line of a squashed PR merge body.
 

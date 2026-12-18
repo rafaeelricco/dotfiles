@@ -118,7 +118,7 @@ validate_payload() {
   [ -d "${root}" ] && [ ! -L "${root}" ] || return 1
   [ "$(version_file "${root}/VERSION")" = "${expected}" ] || return 1
   [ -f "${root}/INSTRUCTIONS.md" ] && [ -d "${root}/skill" ] || return 1
-  for path in scripts/install.sh scripts/update.sh scripts/uninstall.sh scripts/remote.sh scripts/lib/lifecycle.sh skill/dependencies.txt; do
+  for path in scripts/install.sh scripts/update.sh scripts/uninstall.sh scripts/remote.sh scripts/lib/lifecycle.sh; do
     [ -f "${root}/${path}" ] && [ ! -L "${root}/${path}" ] || return 1
   done
 }
@@ -134,19 +134,20 @@ validate_existing_cache() {
 }
 
 validate_payload_skills() {
-  local root="$1" line name names=()
-  while IFS= read -r line || [ -n "${line}" ]; do
-    case "${line}" in ''|\#*) continue ;; esac
-    IFS=$' \t' read -r -a names <<< "${line}"
-    for name in ${names[@]+"${names[@]}"}; do
+  local root="$1" skill name found=1
+  for skill in "${root}"/skill/*/SKILL.md; do
+    [ -f "${skill}" ] || continue
+    found=0
+    # Read names without word splitting so a glob in a `requires:` line stays literal.
+    while IFS= read -r name; do
+      [ -n "${name}" ] || continue
       [[ "${name}" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || return 1
       [ -f "${root}/skill/${name}/SKILL.md" ] || return 1
-    done
-  done < "${root}/skill/dependencies.txt"
-  for name in "${root}"/skill/*/SKILL.md; do
-    [ ! -f "${name}" ] || return 0
+    done < <(awk 'NR == 1 && /^---[[:space:]]*$/ { inside = 1; next }
+                  inside && /^---[[:space:]]*$/ { exit }
+                  inside && sub(/^requires:[[:space:]]*/, "") { n = split($0, a, /[[:space:]]+/); for (i = 1; i <= n; i++) print a[i]; exit }' "${skill}")
   done
-  return 1
+  return "${found}"
 }
 
 main() {

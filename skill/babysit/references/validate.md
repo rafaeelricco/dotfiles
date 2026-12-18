@@ -33,7 +33,7 @@ concurrent across clusters.
 
 ## Phase 1 — Hypothesis (read-only, per cluster)
 
-Spawn one read-only `triage` worker per cluster through `model-tiers`, each with a
+Spawn one read-only worker per cluster, each with a
 clean context (`fork_turns="none"` in Codex). Brief must include the full
 context pack + that cluster's thread texts.
 
@@ -65,7 +65,7 @@ Ignore reviewer P-labels for routing.
 
 ## Phase 2 — Proof (only CANDIDATE; separate agents)
 
-For each `CANDIDATE`, spawn **different** `prover` worker(s) than Phase 1, through `model-tiers`,
+For each `CANDIDATE`, spawn **different** worker(s) than Phase 1,
 each with a clean context.
 They may run code but never edit the PR worktree. Goal: make the
 hypothesis fire, or show it does not.

@@ -1,8 +1,0 @@
-babysit verify commit-message model-tiers
-verify model-tiers
-review-design model-tiers
-create-pr plan-format commit-message pr-body verify
-pr-body commit-message
-deliver review-design create-pr babysit
-ui taste browser-use
-taste browser-use

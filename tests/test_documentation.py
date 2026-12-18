@@ -53,10 +53,12 @@ class Documentation(unittest.TestCase):
         readme = (ROOT / "README.md").read_text()
         self.assertIn("https://r1cco.com/skills/verify", readme)
         self.assertIn("docs/deployment.md", readme)
-        for row in (ROOT / "skill/dependencies.txt").read_text().splitlines():
-            if not row or row.startswith("#"):
+        for skill_md in (ROOT / "skill").glob("*/SKILL.md"):
+            frontmatter = skill_md.read_text(encoding="utf-8").split("\n---", 1)[0]
+            requires = re.search(r"^requires:(.*)$", frontmatter, re.M)
+            if not requires:
                 continue
-            for name in row.split():
+            for name in [skill_md.parent.name, *requires.group(1).split()]:
                 self.assertIn("`" + name + "`", setup)
 
 

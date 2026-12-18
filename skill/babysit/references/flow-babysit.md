@@ -6,7 +6,7 @@ Force-push, rebase, history rewrites, and CI workflow edits need explicit
 approval of that exact operation.
 
 Not `/code-review`, not `verify` (load it, do not reimplement),
-not `pr-body`, not `create-pr`, not `show-me`. Commit
+not `pr-body`, not `create-pr`. Commit
 format belongs to `commit-message`. Before every commit, read
 `commit-message`'s `SKILL.md`. Invocation alone is not a load. Thread-reply
 and re-request shape live in **Comment routing** and
@@ -71,7 +71,7 @@ then match.
 
 1. **Gather** both review and CI state on the current remote head. Validate posted feedback as it arrives, even if CI or another review is pending.
 2. **Scope Gate** → **Fix** in priority order: clear conflicts, handle posted review findings, then address CI failures. Continue independent authorized work when another action is blocked.
-3. Make one commit per **ADDRESS cluster**. Run **Verify** (`verify`) once per push batch after the last fix and any conflict resolution in that batch. Then push, reply, and resolve per **Comment routing**. Running automation does not hold up a verified push or an authorized thread action.
+3. Make one commit per **ADDRESS cluster**. Turn the cluster's `REPRO` into a regression test before its fix, per `verify`'s regression-test rule. When a fix reaches past the lines the reviewer named (a shared helper, contract, or wire format), check it with `blast-radius` and record the fact it is safe because of at proof-ladder step 4 or higher. Run **Verify** (`verify`) once per push batch after the last fix and any conflict resolution in that batch. Then push, reply, and resolve per **Comment routing**. Running automation does not hold up a verified push or an authorized thread action.
 4. Refresh the PR after each push. Post the **Review delta** when applicable, then **Re-request** eligible reviews so they can run alongside CI. Return to **Gather** for each new head, posted review, or check result.
 5. When there is no action to take now, apply **Stop conditions** to a fresh snapshot. If the invocation stays open, **Watch** and repeat.
 
@@ -242,5 +242,4 @@ or the PR has closed. Examples include:
 
 PR readiness, then one table: reviewer, comment, solution, commit hash or
 reply-only, repro (evidence ref or `disagree` / `skip` / `blocked`), verification
-result. Then each spawned worker's requested and resolved route from
-`model-tiers`, with any fallback. Then what is blocked and on whom.
+result. Then what is blocked and on whom.

@@ -23,6 +23,9 @@ VERSION_RE = re.compile(r"^[0-9a-f]{40}$")
 SKILL_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_FILES = {"INSTRUCTIONS.md", "install.ps1", "update.ps1", "uninstall.ps1"}
+# Release caches installed before skills declared `requires:` update through their own cached
+# remote.sh, which rejects a bundle without this file. Keep shipping it so those caches can update.
+LEGACY_DEPENDENCIES = "skill/dependencies.txt"
 REQUIRED_RUNTIME = {
     "INSTRUCTIONS.md",
     "install.ps1",
@@ -33,7 +36,6 @@ REQUIRED_RUNTIME = {
     "scripts/uninstall.sh",
     "scripts/remote.sh",
     "scripts/remote.ps1",
-    "skill/dependencies.txt",
 }
 
 
@@ -59,7 +61,7 @@ def _is_runtime_path(relative: str) -> bool:
         return False
     if "tests" in parts or "evals" in parts:
         return False
-    if relative in ROOT_FILES or relative == "skill/dependencies.txt":
+    if relative in ROOT_FILES:
         return True
     if parts[0] == "skill" and len(parts) >= 3:
         return path.name != ".gitignore"
@@ -175,6 +177,24 @@ def _skills_from_files(files: dict[str, bytes]) -> list[str]:
     if invalid:
         raise ReleaseError("skill directory names must be lowercase URL-safe slugs: " + ", ".join(invalid))
     return skills
+
+
+def _legacy_dependencies(files: dict[str, bytes], skills: list[str]) -> bytes:
+    """Render each skill's `requires:` line as the dependency manifest older cached updaters still validate."""
+    rows = []
+    for skill in skills:
+        lines = files[f"skill/{skill}/SKILL.md"].decode("utf-8").splitlines()
+        if not lines or lines[0].strip() != "---":
+            continue
+        for line in lines[1:]:
+            if line.strip() == "---":
+                break
+            if line.startswith("requires:"):
+                requires = line.removeprefix("requires:").split()
+                if requires:
+                    rows.append(" ".join([skill, *requires]))
+                break
+    return "".join(row + "\n" for row in rows).encode("utf-8")
 
 
 def _render_remote(template: bytes, version: str, skills: str, label: str) -> bytes:
@@ -298,6 +318,8 @@ def build_release(version: str, output: Path, source: Path = ROOT, use_git: bool
 
     files, modes, _candidates = _collect_runtime(source, use_git=use_git)
     skills = _skills_from_files(files)
+    files[LEGACY_DEPENDENCIES] = _legacy_dependencies(files, skills)
+    modes[LEGACY_DEPENDENCIES] = 0o644
     archive_files = dict(files)
     archive_modes = dict(modes)
     archive_files["VERSION"] = (version + "\n").encode("ascii")

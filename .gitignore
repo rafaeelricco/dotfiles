@@ -1,5 +1,6 @@
 **/__pycache__/
 nvim.log
 tmp/
+skill/ui/catalog/
 skill/taste/catalog/
 node_modules/

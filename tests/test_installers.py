@@ -17,9 +17,18 @@ import zipfile
 
 
 REPO = Path(__file__).resolve().parents[1]
-CREATE_PR = {"create-pr", "plan-format", "commit-message", "pr-body", "verify", "model-tiers"}
+CREATE_PR = {"create-pr", "commit-message", "technical-writing", "unslop", "pr-body", "verify",
+             "interrogate", "in-your-own-words"}
 PWSH = os.environ.get("DOTFILES_TEST_PWSH") or shutil.which("pwsh")
 BASH = "/bin/bash" if Path("/bin/bash").exists() else shutil.which("bash")
+
+
+def set_requires(skill_md: Path, requires: str) -> None:
+    """Replace the `requires:` frontmatter line of a SKILL.md, adding one when absent."""
+    lines = skill_md.read_text(encoding="utf-8").split("\n")
+    end = lines.index("---", 1)
+    kept = [line for line in lines[1:end] if not line.startswith("requires:")]
+    skill_md.write_text("\n".join(["---", *kept, f"requires: {requires}", *lines[end:]]), encoding="utf-8")
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -139,17 +148,13 @@ class LifecycleCases:
         self.assertEqual(self.names(), CREATE_PR)
         self.assertIn("dotfiles-lifecycle-state-v2", first.splitlines()[0])
 
-    def test_deliver_installs_workflow_companions(self):
-        self.assert_success(self.invoke(["deliver"] + self.skip_flags()))
-        self.assertEqual(self.names(), CREATE_PR | {"deliver", "review-design", "babysit"})
-
     def test_selected_retains_other_skills_and_guidance(self):
         guidance = self.home / ".codex" / "AGENTS.md"
         guidance.parent.mkdir(parents=True)
         guidance.write_text("My existing instructions\n")
         self.assert_success(self.invoke(["ui"] + self.skip_flags()))
         self.assert_success(self.invoke(["create-pr"] + self.skip_flags()))
-        self.assertEqual(self.names(), CREATE_PR | {"ui", "taste", "browser-use"})
+        self.assertEqual(self.names(), CREATE_PR | {"ui"})
         self.assertEqual(guidance.read_text(), "My existing instructions\n")
         self.assertFalse(guidance.is_symlink())
 
@@ -213,12 +218,13 @@ class LifecycleCases:
         self.assertFalse(self.state.exists())
 
     def test_duplicate_roots_and_dependency_cycle_terminate(self):
-        (self.source / "skill" / "dependencies.txt").write_text("create-pr ui\nui create-pr\n")
+        set_requires(self.source / "skill/create-pr/SKILL.md", "ui")
+        set_requires(self.source / "skill/ui/SKILL.md", "create-pr")
         self.assert_success(self.invoke(["create-pr", "ui", "create-pr"] + self.skip_flags()))
         self.assertEqual(self.names(), {"create-pr", "ui"})
 
     def test_missing_dependency_fails_before_state(self):
-        (self.source / "skill" / "dependencies.txt").write_text("create-pr absent-companion\n")
+        set_requires(self.source / "skill/create-pr/SKILL.md", "absent-companion")
         self.assertNotEqual(self.invoke(["create-pr"] + self.skip_flags()).returncode, 0)
         self.assertFalse(self.state.exists())
         self.assertEqual(self.names(), set())
@@ -359,7 +365,7 @@ class LifecycleCases:
         self.assert_success(result)
         self.assertIn("lifecycle source is unavailable or invalid", result.stderr)
         self.assert_success(self.invoke(action="uninstall"))
-        self.assertEqual(self.names(), {"ui", "taste", "browser-use"})
+        self.assertEqual(self.names(), {"ui"})
         self.assertTrue((self.skills / "ui").is_symlink())
 
     def test_remote_fixture_preview_install_and_corrupt_update(self):
@@ -411,7 +417,7 @@ class LifecycleCases:
         self.assert_success(self.invoke(["create-pr"] + self.skip_flags(), script=remote, env=env))
         self.assertEqual((cache / "VERSION").read_text().strip(), version)
         self.assertEqual((self.skills / "ui/SKILL.md").read_text(), "# Updated unrequested skill\n")
-        self.assertEqual(self.names(), CREATE_PR | {"ui", "taste", "browser-use"})
+        self.assertEqual(self.names(), CREATE_PR | {"ui"})
         self.assert_success(self.invoke(["uninstall"], script=remote, env=env))
         self.assertEqual(self.names(), set())
         self.assertTrue((cache / "VERSION").is_file())
@@ -430,7 +436,7 @@ class LifecycleCases:
         entrypoint = "scripts/install.sh" if self.runtime == "bash" else "install.ps1"
         self.assert_success(self.invoke(sorted(retired) + ["verify"] + self.skip_flags(),
                                         script=cache / entrypoint))
-        self.assertEqual(self.names(), retired | {"verify", "model-tiers"})
+        self.assertEqual(self.names(), retired | {"verify"})
 
         base_url, _ = self.serve_release()
         remote = Path(self.release) / ("install.sh" if self.runtime == "bash" else "install.ps1")
@@ -520,7 +526,7 @@ class LifecycleCases:
                        "Invoke-RestMethod $env:DOTFILES_TEST_URL | Invoke-Expression"]
         result = subprocess.run(command, env=env, input="", text=True, capture_output=True, timeout=90)
         self.assert_success(result)
-        self.assertEqual(self.names(), {"verify", "model-tiers"})
+        self.assertEqual(self.names(), {"verify"})
 
 
 @unittest.skipIf(os.name == "nt" or not BASH, "native POSIX Bash required")
@@ -530,11 +536,10 @@ class BashInstallers(LifecycleCases, unittest.TestCase):
             self.skipTest("requires DOTFILES_TEST_RELEASE_DIR built artifact")
         from scripts import package_release
         base_url, first = self.serve_release()
-        manifest = self.source / "skill/dependencies.txt"
-        manifest.write_text(manifest.read_text().replace("deliver review-design ", "deliver review-[d]esign "))
+        set_requires(self.source / "skill/create-pr/SKILL.md", "inter[r]ogate commit-message")
         version = "f" * 40
         package_release.build_release(version, first.parent / version, source=self.source, use_git=False)
-        (self.base / "review-design").touch()
+        (self.base / "interrogate").touch()
 
         result = self.invoke(self.skip_flags(), script=Path(self.release) / "install.sh", cwd=self.base,
                              env={"DOTFILES_BASE_URL": base_url, "DOTFILES_VERSION": version})
@@ -550,12 +555,12 @@ class BashInstallers(LifecycleCases, unittest.TestCase):
         base_url, first = self.serve_release()
         remote = Path(self.release) / "install.sh"
         env = {"DOTFILES_BASE_URL": base_url}
-        self.assert_success(self.invoke(["deliver"] + self.skip_flags(), script=remote, env=env))
+        self.assert_success(self.invoke(["create-pr"] + self.skip_flags(), script=remote, env=env))
         cache = Path(self.env["XDG_DATA_HOME"]) / "dotfiles"
         before_version = (cache / "VERSION").read_bytes()
         before_state = self.state.read_bytes()
 
-        (self.source / "skill/review-design/SKILL.md").unlink()
+        (self.source / "skill/interrogate/SKILL.md").unlink()
         version = "f" * 40
         package_release.build_release(version, first.parent / version, source=self.source, use_git=False)
         env["DOTFILES_VERSION"] = version
@@ -565,7 +570,7 @@ class BashInstallers(LifecycleCases, unittest.TestCase):
         self.assertIn("missing or invalid skill entries", result.stderr)
         self.assertEqual((cache / "VERSION").read_bytes(), before_version)
         self.assertEqual(self.state.read_bytes(), before_state)
-        self.assertTrue((self.skills / "review-design/SKILL.md").is_file())
+        self.assertTrue((self.skills / "interrogate/SKILL.md").is_file())
 
     def test_symlinked_agent_home_uninstalls_its_links(self):
         actual = self.home / "actual-claude"

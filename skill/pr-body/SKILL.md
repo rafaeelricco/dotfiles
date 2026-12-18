@@ -4,6 +4,7 @@ description: >
   Write or refresh a GitHub PR description from the branch diff. Use whenever
   a PR body is written or updated, including before `gh pr create` or `gh pr
   edit --body`.
+requires: commit-message
 ---
 
 # PR Body
@@ -43,7 +44,7 @@ per change, and any flow change worth a diagram. Keep this internal.
 
 ## Formatting defaults
 
-Use concise prose and honor explicit section or style choices. Include
+Write prose per `technical-writing`, which applies `unslop`, and honor explicit section or style choices. Include
 What's New and Testing & Feedback. Add a flow diagram when it helps a reviewer
 trace a changed interaction. Add local setup only when the diff changes it.
 Include Changed Files when requested. Derive diagram scope from the changed flow.

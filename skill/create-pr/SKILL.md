@@ -3,14 +3,15 @@ name: create-pr
 description: >
   Open a GitHub pull request from local changes. Use when asked to create or
   open a PR, ship a branch, or get changes ready for review.
+requires: commit-message pr-body verify interrogate
 ---
 
 # Create PR
 
 An explicit request to open a PR authorizes the branch, commits, push, and PR
 creation for the requested scope. Apply the user's limits and harness
-permissions. If the user asks for a plan only, stay read-only and use
-`plan-format`. For branch-only or commit-only requests, stop at that action.
+permissions. If the user asks for a plan only, stay read-only and present
+the plan. For branch-only or commit-only requests, stop at that action.
 
 ## 1. Identify the PR scope
 
@@ -38,6 +39,11 @@ when it covers the same changes and the same relevant inputs. If excluded
 changes could affect the result, verify the isolated candidate. Resolve
 material failures before opening a Ready for review PR. If a check is blocked
 or partial, report the gap and wait for an explicit decision to publish.
+
+For a change to a shared contract, state transitions, or behavior across a
+process or runtime boundary, run `interrogate` on the scoped diff before
+publishing, unless the caller already ran it on the same candidate. Fix each
+verified finding in scope and verify again. Report findings outside scope.
 
 ## 3. Commit and open the PR
 
