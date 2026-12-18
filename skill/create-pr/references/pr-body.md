@@ -6,22 +6,21 @@ supplies the scoped diff, title, and evidence; return the rendered body only.
 
 ## Read the diff
 
-Standalone only.
+Standalone only. Use a supplied diff and evidence when available. Otherwise
+inspect the local branch. Set `BASE` to the intended base, defaulting to
+`git symbolic-ref --short refs/remotes/origin/HEAD`. If the remote default is
+unknown, check local `main`, then `master`. Resolve any ambiguity first.
 
 ```bash
 git rev-parse --abbrev-ref HEAD
-BASE=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null) || BASE=main
 git log --oneline "$BASE..HEAD"
 git diff "$BASE...HEAD" --stat
 git diff "$BASE...HEAD"
-gh pr view --json number,url,state 2>/dev/null
 ```
 
-- No repo, empty diff, or no base branch: try `main`, then `master`, then ask
-  the user for the change context.
+- Ask for change context if the base is ambiguous or the diff is empty or unavailable.
 - Diff too large to read: work from `--stat`, say so, and offer to focus on
   specific directories.
-- `gh` missing or failing: assume no PR exists unless the user says otherwise.
 
 Extract from the diff: files grouped by module, categories per
 `./pr-categories.md`, one `[what] + [technical detail] + [purpose]` line per
@@ -54,7 +53,8 @@ Render `./pr-template.md`. Read `./pr-categories.md` for grouping and
 
 Standalone only.
 
-- PR being created now: pass it with `gh pr create --body-file`.
-- PR already open: show the body in chat. Run `gh pr edit --body` only if asked.
-- Draft only: write `pr-description.markdown` at the repo root, then show it.
+- Show the body in chat. A failed or unavailable lookup leaves PR state
+  unknown. Run `gh pr edit --body` only for an identified open PR when asked.
+- When a successful lookup confirms no open PR, save the local draft to
+  `pr-description.markdown` at the repo root.
 - Title: suggest 2 or 3 titles per `./commit-message.md`.

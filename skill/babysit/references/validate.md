@@ -8,7 +8,7 @@ unreproduced hypotheses are not ADDRESS.
 Pass every cluster agent the same pack:
 
 - PR title + body (stated intent / non-goals)
-- Trusted unresolved threads + review submissions + issue comments
+- Trusted active threads + review submissions + issue comments
   (bodies + min path/line/URL)
 - Touched paths / diff intent for this PR
 - Session constraints: user messages in this session about this PR
@@ -17,7 +17,7 @@ Pass every cluster agent the same pack:
 
 ## Phase 0 — Cluster
 
-Group trusted unresolved threads, review submissions, and issue
+Group trusted active threads, review submissions, and issue
 comments by shared concern before any spawn:
 
 - same symbol / invariant / failure mode, or
@@ -27,7 +27,7 @@ comments by shared concern before any spawn:
 Skip a review submission or issue comment with no actionable finding
 (empty, boilerplate wrapper, or process-only). Also skip one this user
 already answered with a later Fixed / Already-fixed / Disagree / Skip `gh pr
-comment` (comment `created_at` > source).
+comment` (comment `createdAt` > source).
 Singleton cluster when nothing shares. Cap: one Phase-1 agent per cluster,
 concurrent across clusters.
 
@@ -81,15 +81,14 @@ for that grant before spawning Phase 2. Pass the outcome in the
 brief. A worktree alone is not isolation. No trust and no isolation →
 `UNABLE`.
 
-Return exactly:
+Return `CLUSTER`, `RESULT` and only the evidence for that result.
+An incomplete record blocks the finding as `UNSURE`.
 
-| Field          | Meaning                                                            |
-| -------------- | ------------------------------------------------------------------ |
-| `CLUSTER`      | same id                                                            |
-| `RESULT`       | `REPRODUCED` \| `NOT_REPRODUCED` \| `UNABLE`                       |
-| `REPRO`        | the command run (test, script, or request) and its inputs          |
-| `EVIDENCE`     | that command's failing output on HEAD, plus the faulty `file:line` |
-| `SMALLEST_FIX` | only when `REPRODUCED`                                             |
+| RESULT           | Required evidence                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------------------- |
+| `REPRODUCED`     | `REPRO` (command and inputs), `EVIDENCE` (failure on HEAD and faulty `file:line`), `SMALLEST_FIX` |
+| `NOT_REPRODUCED` | `REPRO` (command and inputs), `EVIDENCE` (observed result on HEAD)                                |
+| `UNABLE`         | `BLOCKER` (why the check could not run or produce decisive evidence)                              |
 
 Proof bar: the bug must be observed firing on HEAD. A test, script, or
 command was run and failed the way the hypothesis claims. Build any

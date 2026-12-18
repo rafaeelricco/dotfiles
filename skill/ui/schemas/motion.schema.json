@@ -4,6 +4,16 @@
   "type": "object",
   "required": ["id", "trigger", "section", "what", "frames", "evidence"],
   "additionalProperties": false,
+  "if": {
+    "anyOf": [
+      { "required": ["duration"], "properties": { "duration": { "type": "null" } } },
+      { "required": ["delay"], "properties": { "delay": { "type": "null" } } },
+      { "required": ["stagger"], "properties": { "stagger": { "type": "null" } } },
+      { "required": ["easing"], "properties": { "easing": { "type": "null" } } },
+      { "required": ["iterations"], "properties": { "iterations": { "type": "null" } } }
+    ]
+  },
+  "then": { "required": ["why"], "properties": { "why": { "pattern": "\\S" } } },
   "properties": {
     "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
     "trigger": {

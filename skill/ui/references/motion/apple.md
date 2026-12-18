@@ -83,10 +83,10 @@ Apple deliberately replaced the physics triplet (mass/stiffness/damping) with tw
 import { animate } from "motion";
 
 // Critically damped default (no overshoot)
-animate(el, { y: 0 }, { type: "spring", bounce: 0, duration: 0.4 });
+animate(el, { y: 0 }, { type: "spring", bounce: 0, duration: 0.16 });
 
 // Momentum interaction — a little bounce, only because a flick preceded it
-animate(el, { y: target }, { type: "spring", bounce: 0.2, duration: 0.4 });
+animate(el, { y: target }, { type: "spring", bounce: 0.2, duration: 0.16 });
 ```
 
 ## 5. Velocity handoff — the seam between drag and animation

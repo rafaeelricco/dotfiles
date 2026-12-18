@@ -28,6 +28,8 @@
         "type": "object",
         "required": ["family", "source", "fallback", "evidence"],
         "additionalProperties": false,
+        "if": { "properties": { "source": { "type": "null" } } },
+        "then": { "$ref": "#/$defs/explained" },
         "properties": {
           "family": { "type": "string" },
           "source": { "type": ["string", "null"], "description": "absolute font file URL, or null with a why" },
@@ -76,10 +78,16 @@
     }
   },
   "$defs": {
+    "explained": {
+      "required": ["why"],
+      "properties": { "why": { "type": "string", "pattern": "\\S" } }
+    },
     "color": {
       "type": "object",
       "required": ["hex", "evidence"],
       "additionalProperties": false,
+      "if": { "properties": { "hex": { "type": "null" } } },
+      "then": { "$ref": "#/$defs/explained" },
       "properties": {
         "hex": { "type": ["string", "null"], "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$" },
         "evidence": { "type": "string" },
@@ -119,6 +127,8 @@
       "type": "object",
       "required": ["px", "evidence"],
       "additionalProperties": false,
+      "if": { "properties": { "px": { "type": "null" } } },
+      "then": { "$ref": "#/$defs/explained" },
       "properties": {
         "px": { "type": ["number", "null"] },
         "evidence": { "type": "string" },
@@ -129,6 +139,8 @@
       "type": "object",
       "required": ["css", "crop", "evidence"],
       "additionalProperties": false,
+      "if": { "properties": { "crop": { "type": "null" } } },
+      "then": { "$ref": "#/$defs/explained" },
       "properties": {
         "css": { "type": "object", "additionalProperties": { "type": ["string", "number"] } },
         "crop": { "type": ["string", "null"] },

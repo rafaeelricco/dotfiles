@@ -12,7 +12,7 @@ requires: verify create-pr blast-radius
 Keep the current invocation active until one open PR is merge-ready or further
 progress needs outside action. Never merge.
 
-Skill-local: `./references/*` only.
+Skill-local: `./references/*` and `./scripts/review_state.py`.
 
 Read `./references/flow-babysit.md` now.
 Load each additional reference only when that flow names it.

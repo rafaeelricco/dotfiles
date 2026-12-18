@@ -18,12 +18,12 @@ Skills in this folder, grouped by when you reach for them.
 
 ## Shape the task
 
-| Skill                                           | Use it when                                                                                                                                       | Starts  | Requires |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | -------- |
-| [in-your-own-words](in-your-own-words/SKILL.md) | You want the agent to restate your goal and your problem before it starts. Other skills also call it.                                             | `auto`  |          |
-| [sharpen](sharpen/SKILL.md)                     | A task needs more depth, not more scope. It rewrites the prompt.                                                                                  | `/name` |          |
-| [reframe](reframe/SKILL.md)                     | You lack the expert words for what you build. It teaches them, borrows words from neighboring fields, and rewrites your description.              | `/name` |          |
-| [figure-it-out](figure-it-out/SKILL.md)         | No narrower skill fits a large migration, a multi-part change, or work a human reviews later. It writes an auditable playbook and logs decisions. | `/name` |          |
+| Skill                                           | Use it when                                                                                                                                       | Starts  | Requires  |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | --------- |
+| [in-your-own-words](in-your-own-words/SKILL.md) | You want the agent to restate your goal and your problem before it starts. Other skills also call it.                                             | `auto`  |           |
+| [sharpen](sharpen/SKILL.md)                     | A task needs more depth, not more scope. It rewrites the prompt.                                                                                  | `/name` |           |
+| [reframe](reframe/SKILL.md)                     | You lack the expert words for what you build. It teaches them, borrows words from neighboring fields, and rewrites your description.              | `/name` |           |
+| [figure-it-out](figure-it-out/SKILL.md)         | No narrower skill fits a large migration, a multi-part change, or work a human reviews later. It writes an auditable playbook and logs decisions. | `/name` | architect |
 
 ## Design and build
 
@@ -40,7 +40,7 @@ Skills in this folder, grouped by when you reach for them.
 | Skill                                 | Use it when                                                                                                                                                | Starts  | Requires          |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----------------- |
 | [verify](verify/SKILL.md)             | You need proof that a change meets its requirements. It runs real-interface checks and the affected regression suites.                                     | `auto`  |                   |
-| [blast-radius](blast-radius/SKILL.md) | You do not trust a small diff. It finds what the change could break outside the diff and proves the safety claim by running real code.                     | `auto`  | unslop            |
+| [blast-radius](blast-radius/SKILL.md) | You do not trust a small diff. It finds what the change could break outside the diff and proves the safety claim by running real code.                     | `auto`  | unslop, arena     |
 | [interrogate](interrogate/SKILL.md)   | You want an adversarial review of a change, a plan, or a design, or you are about to open a PR. Only findings that a run proves survive.                   | `auto`  | in-your-own-words |
 | [no-comments](no-comments/SKILL.md)   | Code goes to review soon. A fresh reviewer deletes comments, fixes the accepted findings, and offers types, tests, or lints for what the comments claimed. | `/name` | architect, why    |
 

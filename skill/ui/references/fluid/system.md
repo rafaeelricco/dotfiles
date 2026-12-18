@@ -139,8 +139,6 @@ shadow values are starting defaults; tune them per project.
 }
 ```
 
-- Between levels 3 and 8 the blur and offset grow steadily and the alpha rises
-  2% per level, ending on the level-8 value above.
 - A popover's shadow stays at its role's level wherever it opens: the background
   follows the parent, the shadow weight does not, so a popover reads as a
   popover at any depth. A role's level is the one it would have on the bare

@@ -47,6 +47,7 @@ export { controller, rescheduleDelivery };
 
 import { failure } from "@lib/error";
 import { Future } from "@lib/future";
+import { type Id } from "@lib/id";
 import { type Maybe, Just, Nothing } from "@lib/maybe";
 import { type Result, Success, Failure as Failed } from "@lib/result";
 import { Auth, type ProofOf } from "@be/common/auth/policy";
@@ -55,10 +56,11 @@ import { type Command, type CommandResponse, endpoint } from "@be/domain/orders/
 const authGuard = Auth.authenticated();
 type Access = ProofOf<typeof authGuard>;
 type Ctx = { runner: Pick<EventStoreRunner, "transact"> };
+type Reschedule = Command & { readonly callerId: Id<"User"> };
 type Decided = Result<OrderFailure, Maybe<DeliveryRescheduled>>;
 
-const handler: CommandHandler<Command, CommandResponse, Access, Ctx> = ({ payload, runner }) =>
-  rescheduleDelivery({ runner }, payload)
+const handler: CommandHandler<Command, CommandResponse, Access, Ctx> = ({ payload, auth, runner }) =>
+  rescheduleDelivery({ runner }, { ...payload, callerId: auth.actor.userId })
     .mapRej(serverError("delivery reschedule"))
     .chain(decided => Future.fromResult(decided).mapRej(orderFailureResponse))
     .map((): CommandResponse => ({}));
@@ -69,7 +71,7 @@ const controller: CommandController<Command, CommandResponse, Access, Ctx> = {
   handler,
 };
 
-const rescheduleDelivery = ({ runner }: Ctx, command: Command): Future<StoreFailure, Decided> =>
+const rescheduleDelivery = ({ runner }: Ctx, command: Reschedule): Future<StoreFailure, Decided> =>
   runner.transact(function* (store) {
     const order = yield* store.find(Order, command.orderId);
     const decided = rescheduleDecision(order, command);
@@ -78,8 +80,12 @@ const rescheduleDelivery = ({ runner }: Ctx, command: Command): Future<StoreFail
     return decided;
   });
 
-const rescheduleDecision = (order: Maybe<Order>, command: Command): Decided =>
-  order.maybe<Decided>(Failed(failure("orderNotFound")), found => Success(rescheduling(found, command)));
+const rescheduleDecision = (order: Maybe<Order>, command: Reschedule): Decided => {
+  if (order instanceof Nothing || order.value.values.ownerId.compare(command.callerId) !== 0) {
+    return Failed(failure("orderNotFound"));
+  }
+  return Success(rescheduling(order.value, command));
+};
 
 const rescheduling = (order: Order, command: Command): Maybe<DeliveryRescheduled> =>
   order.values.deliverOn.compare(command.deliverOn) === 0 ?

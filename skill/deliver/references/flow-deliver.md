@@ -30,36 +30,44 @@ Honor narrower user instructions: a plan-only request stays read-only, and
 4. **Publish.** Hand `create-pr` the task scope, the snapshot, the chosen
    design, the check evidence, and the PR state: Ready for review, or draft
    with `--draft`. `create-pr` owns commits, commit messages, the PR title and
-   body, and publication.
-5. **Follow.** Run `babysit` with the PR URL, the task scope, and the user's
-   limits, and wait for its outcome. It fixes review, CI, and conflicts, and
-   stops at merge-ready or at a blocker. Report a blocker once when it first
-   appears.
-6. **Watch.** Until the PR is `MERGED` or `CLOSED`, watch its head, reviews,
-   threads, and checks the way `babysit`'s Watch does, with bounded waits. Run
-   **Follow** again whenever the head, a review, a thread, or a check changes.
-   A merge-ready or blocked PR keeps the run open, because a person may still
-   approve, review, or merge it.
-7. **Merge** (`--auto-merge` only). When the latest `babysit` outcome is
-   merge-ready and the PR has **no findings**, merge it with
-   `gh pr merge <number> --match-head-commit <sha>` and the first method the
-   repository allows: squash, then merge commit, then rebase
-   (`gh repo view --json squashMergeAllowed,mergeCommitAllowed,rebaseMergeAllowed`).
-   A refused merge (a new push, a merge queue, a missing approval) goes back
-   to **Watch**.
-8. **Report.** Link the PR. Summarize what was implemented, what was verified,
-   what changed during follow-up, and how it ended: merged by `deliver`, merged
-   by someone else, or closed.
+   body, and publication. Respect its verification gate. Start follow-up only
+   once publication succeeds.
+5. **Follow.** Run `babysit` with the PR URL, task scope and user limits.
+   Record its outcome and the full remote head SHA it checked. Report each
+   blocker once when it appears.
+6. **Watch.** Enter this loop immediately after **Follow**, before waiting.
+   - Refresh the PR. On `MERGED` or `CLOSED`, go to **Report**. If the head,
+     readiness, reviews, threads or checks changed, repeat **Follow** on the
+     new state. Discard stale merge decisions.
+   - Skip the merge step while queued or until the reason for a refusal
+     changes. With `--auto-merge` and a merge-ready outcome, check
+     **No findings** now.
+     If every condition holds, run
+     `gh pr merge <number> --match-head-commit <checked-sha>` with the first
+     allowed method (`--squash`, `--merge`, `--rebase`) from
+     `gh repo view --json squashMergeAllowed,mergeCommitAllowed,rebaseMergeAllowed`.
+     Return to the refresh step immediately after the attempt, including on
+     refusal.
+   - If still open with no action available, use `babysit`'s bounded Watch
+     waits and refresh again. Keep watching even when blocked or awaiting
+     a human merge.
+7. **Report.** Link the PR. Summarize what was implemented, what was verified,
+   what changed during follow-up, and whether it merged or closed. Identify
+   who merged it when confirmed.
 
 ## No findings
 
-All of these hold on the current head:
+Use a fresh, complete snapshot for the same open, ready and mergeable PR
+that `babysit` checked. Missing or incomplete evidence blocks the merge.
 
-- no unresolved review threads;
-- no `CHANGES_REQUESTED` review;
-- no `UNSURE` or blocked rows in `babysit`'s latest report;
-- every expected bot review has finished;
-- all required checks are green.
+- Read the review snapshot per `babysit/references/gh-recipes.md`. Require
+  `review_state.py` exit 0, all fields present, and `head` equal to both the
+  checked SHA and current remote head. Require an empty `unresolved` array.
+  Outdated threads count even when `active` is empty.
+- Require no `CHANGES_REQUESTED` review and no `UNSURE` or blocked rows in
+  the latest `babysit` report.
+- Confirm every expected bot review finished, all required checks are green
+  on that SHA, and no GitHub merge gate remains.
 
 ## Rules
 

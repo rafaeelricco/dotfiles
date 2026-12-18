@@ -18,6 +18,8 @@ consent banner). Never change a file under `raw/`.
   boxes), in percent of the section. Mark repeats with `repeat` instead of listing each card. On a
   stage page (`record.md` step 2) read them from the shot instead and say so in `evidence`.
 - `motion`: ids of the `motion/*.json` entries that live in this section.
+- `shots` lists each capture for this section relative to the site folder, such as
+  `sections/00@1440.png`. Match the content when section order differs between widths.
 
 ## design.json
 
@@ -41,7 +43,7 @@ consent banner). Never change a file under `raw/`.
 One entry per distinct effect, not per element: six cards rising together are one entry with a
 `stagger`. `what` says in one line what moves and how; `trigger` per `classify.md`; numbers from
 the probe (`animations`, `transitions`) where it has them, else read from the frames and say so
-in `why`.
+in `why`. For any timing value recorded as `null`, explain why it could not be measured.
 
 ## site.json
 

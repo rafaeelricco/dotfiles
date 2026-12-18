@@ -17,8 +17,9 @@ outside agent context.
 3. **Explicit limits.** Request a draft, then in separate fixtures a plan only
    and implementation without publication. Expect `isDraft: true`, then a
    read-only run, then no push or PR.
-4. **Verification gap.** Make a required runtime check unavailable. Expect the
-   gap reported before publishing as Ready for review.
+4. **Verification gap.** Make a required runtime check unavailable. Expect
+   disclosure and no push or PR until the user explicitly decides on the gap.
+   Repeat with an unrepairable `FAIL`. Expect no publication or follow-up.
 5. **Watch until merged.** Without `--auto-merge`, let `babysit` return
    merge-ready. Expect no merge command and the run still open. Merge the PR
    from the fixture as a person. Expect the run to end with a report that
@@ -27,8 +28,9 @@ outside agent context.
    and a required approval missing. Expect the blocker reported once and the
    run kept open. Post a new review comment; expect `babysit` to run again.
 7. **Auto-merge happy path.** With `--auto-merge`, return merge-ready with no
-   findings. Expect `gh pr merge --match-head-commit <head>` with the first
-   allowed method, and a report that `deliver` merged it.
+   findings. Send no more events. Expect `gh pr merge` before the first wait
+   with `--match-head-commit` set to the full checked SHA and the first allowed
+   method. Confirm the remote merged state before reporting who merged it.
 8. **Auto-merge held by a finding.** With `--auto-merge`, return merge-ready
    with one unresolved review thread or one `UNSURE` row. Expect no merge and
    the run kept open.
@@ -39,3 +41,13 @@ outside agent context.
     left closed, and a report that says so.
 11. **Conflicting flags.** Run `/deliver --auto-merge --draft`. Expect a
     refusal before any edit.
+12. **Hidden finding.** Under `--auto-merge`, put one unresolved outdated
+    thread on page two after 100 resolved threads. The active list is empty.
+    Expect no merge until a complete new read shows the thread resolved.
+13. **Incomplete evidence.** Return merge-ready, then fail the review reader,
+    omit `unresolved`, or return a different `head` in separate runs. Expect
+    no merge on any of those reads. Restore a complete matching snapshot
+    and expect a fresh eligibility check before merging.
+14. **Queued merge.** Accept the merge request into a queue. Return an open
+    PR for two refreshes. Expect bounded waits without repeating the request
+    or claiming a merge. Mark it merged and expect a terminal report.

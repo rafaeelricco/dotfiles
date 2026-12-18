@@ -133,6 +133,14 @@ class LifecycleCases:
         self.addCleanup(server.shutdown)
         return "http://127.0.0.1:" + str(server.server_port) + "/dotfiles", immutable
 
+    def test_figure_it_out_installs_design_companions(self):
+        self.assert_success(self.invoke(["figure-it-out"] + self.skip_flags()))
+        self.assertEqual(self.names(), {"figure-it-out", "architect", "arena"})
+
+    def test_blast_radius_installs_wide_review_companion(self):
+        self.assert_success(self.invoke(["blast-radius"] + self.skip_flags()))
+        self.assertEqual(self.names(), {"blast-radius", "unslop", "arena"})
+
     def test_create_pr_dependencies_and_repeat(self):
         self.assert_success(self.invoke(["create-pr"] + self.skip_flags()))
         self.assertEqual(self.names(), CREATE_PR)

@@ -5,7 +5,7 @@ description: >
   the one fact it is safe because of by running real code. Owns the proof
   ladder other skills use to rate a safety or bug claim. Use for "blast radius
   of X", "what could this break", or a small diff you do not trust.
-requires: unslop
+requires: unslop arena
 ---
 
 # Blast radius

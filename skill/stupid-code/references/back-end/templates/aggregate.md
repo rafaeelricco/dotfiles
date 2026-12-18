@@ -13,6 +13,7 @@ class Order implements Aggregate<"Order"> {
   readonly values: {
     readonly aggregateId: Id<"Order">;
     readonly aggregateVersion: number;
+    readonly ownerId: Id<"User">;
     readonly deliverOn: DateOnly;
     readonly placedOn: POSIX;
   };
@@ -24,9 +25,12 @@ class Order implements Aggregate<"Order"> {
 
 ## Events
 
+On placement, take the owner from the authenticated actor. Persist it in the creation event so replay restores ownership.
+
 ```ts
 const placed = s.object({
   aggregateId: Id.schema<"Order">(),
+  ownerId: Id.schema<"User">(),
   deliverOn: DateOnly.schema,
 });
 
@@ -45,6 +49,7 @@ class OrderPlaced extends CreationEvent<Order> {
   createAggregate(recorded: Recorded): Omit<Order["values"], "aggregateVersion"> {
     return {
       aggregateId: this.values.aggregateId,
+      ownerId: this.values.ownerId,
       deliverOn: this.values.deliverOn,
       placedOn: recorded.on,
     };

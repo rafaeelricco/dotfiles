@@ -13,7 +13,7 @@ a build takes its structure, rhythm, tokens and motion, never its text, logos, p
 | list, or find a section / motion | read `catalog/catalog.json`, answer from it |
 | apply a taste to a project       | `taste/apply.md`                            |
 
-Every file written follows its schema in `schemas/`, checked with the validator in
+The site, design, section, motion and catalog JSON files follow their schemas in `schemas/`, checked with the validator in
 `taste/record.md` step 5. A field the schema lacks is not written. A measured value the
 schema lets be `null` (a colour, a size, a font source, a crop) is `null` when nothing shows it,
 with a `why` beside it.

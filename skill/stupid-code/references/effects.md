@@ -8,13 +8,10 @@
   selection valid on it. Give independent operations their own progress and failure states, even in one store.
 - The owner cancels superseded work and releases timers and subscriptions on disposal. If completion can still
   arrive, accept it only for the active run and scope. Reuse an existing request identity where possible.
-- Work that can run twice (a retry, a redelivered message, a rerun after a conflict) is idempotent: key it by a stable
-  id, or record it in the same transaction as its effect.
+- For local writes that can repeat, commit the deduplication record and the effect in one transaction.
 - Split failures into those a retry may fix (a timeout, a service that is down) and those it can't (a declined card,
   a malformed message). Retry only the first. Reject the second with its reason, so a message that can never succeed
   is not redelivered forever. Acknowledge a message only after its effect is recorded.
-- Don't assume a downstream service ignores repeats. When its idempotency support is unknown, record the completed
-  effect yourself, keyed by the message id, or ask the user what the service guarantees.
 - Wait for a completion signal (a reply, an event, `transitionend`), not a delay. A timer that waits for things to
   settle hides a race; keep a deadline only as a recovery path.
 - Build optional capabilities once at startup ([types](types.md#transitions-and-narrowest-input)).
@@ -49,9 +46,10 @@ const count = items.length;
 
 ## Work that runs twice
 
-A redelivered event would send the email again. Keyed by the event id, the second delivery does nothing.
+A welcome email may be sent twice if a worker crashes after sending it. When the provider supports
+[idempotency keys](back-end/consumers.md#external-effects), retry the same logical send with the same key.
 
 ```ts
-const onSignedUp = (event: SignedUp, outbox: Outbox, mailer: Mailer) =>
-  outbox.once(event.id, () => mailer.send(event.email, welcome));
+const sendWelcome = (event: SignedUp, mailer: Mailer) =>
+  mailer.send(event.email, welcome, { idempotencyKey: `welcome:${event.id}` });
 ```

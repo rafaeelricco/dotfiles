@@ -53,7 +53,7 @@ absent gets a retry and writes no document.
 ## Reactions
 
 Use a reaction when the effect belongs to a business fact that already happened, not to the request that caused it:
-queue a job, send a mail, or emit a follow-up event.
+queue a job, request an email, or emit a follow-up event.
 
 ### Receipts: one transaction with the effect
 
@@ -77,8 +77,16 @@ The receipt key is the reaction's stable name, not its route. Never rename it, o
   describes. A superseded request earns a receipt and does nothing.
 - Key queued work by the id the event carries for it (a run or request id), and fence the worker by that id, so an
   older job can't finish a newer run.
-- An external effect that can't join the transaction (a mail) runs before the receipt commits, so a crash before the
-  commit repeats it. Make the call idempotent with a provider key derived from the event id.
+
+### External effects
+
+For a remote effect such as mail, enqueue the work in the receipt's transaction. Call the provider
+from the worker, outside the retryable transaction. A crash after the provider accepts the request
+but before the worker records success can repeat the call. The receipt deduplicates enqueueing only.
+
+Reuse a provider-supported idempotency key for the same effect across retries, scoped by reaction,
+event and effect. Check the provider's retention window. Without that guarantee, report the duplicate
+risk and reconcile uncertain outcomes before retrying when duplicates are unacceptable.
 
 ## Add a consumer
 

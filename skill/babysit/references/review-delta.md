@@ -10,22 +10,19 @@ Follow **Review delta** in `./flow-babysit.md`.
 
 ## Rounds
 
-Reuse Gather's review submissions and issue comments. Skip empty or
-boilerplate submissions per `./validate.md` Phase 0. For finding text
-and inline replies, run the Unresolved review threads query in
-`./gh-recipes.md` with the `isResolved==false` and
-`isOutdated==false` conjuncts removed.
-Keep an outdated thread that has a Fixed / Already-fixed / Disagree
-reply; keep one with a Skip reply too. Skip unresolved outdated threads with no reply. That is the
-one extra read.
+Use the refreshed review snapshot after the push and replies. Skip empty or
+boilerplate submissions per `./validate.md` Phase 0. Use all `threads` for
+finding text and replies. Keep outdated threads with a disposition reply.
+Skip unresolved outdated threads without one.
 
-Order review submissions by `submitted_at`. One section per submission
-(`login` + `commit_id`). Attach each finding to the latest same-login
-submission at or before its first comment time. If that login has no
-submission, use a login-only section (no foreign `commit_id`).
+Order reviews by `submittedAt`. Group by review ID and use the inline
+comment's `pullRequestReview.id` to attach it to its submission. For issue
+comments use the latest same-login submission at or before `createdAt`.
+Use a login-only section when no submission matches. Get the commit SHA
+from the matched review's `commit.oid` when available.
 
 Disposition per finding, from the push batch's Scope Gate and later
-Fixed / Already-fixed / Disagree / Skip replies (`created_at` > source):
+Fixed / Already-fixed / Disagree / Skip replies (`createdAt` > source):
 
 - **Fixed `<hash>`** — ADDRESS commit in the batch, or a Fixed /
   Already-fixed reply; omit `<hash>` when that reply had none
@@ -39,7 +36,7 @@ the original section.
 ## Shape
 
 Fill slots; do not change structure. Login-only section omits
-`on `<sha7>`` — do not invent a `commit_id`. No test-pass claims. Echo reviewer P-labels in the
+`on `<sha7>`` — do not invent a `commit.oid`. No test-pass claims. Echo reviewer P-labels in the
 header only when the review itself used them; ignore them for routing.
 One bullet per finding: problem + action + how + outcome. Do not paste
 the same sentence onto two findings. Unanswered has

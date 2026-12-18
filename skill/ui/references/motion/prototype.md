@@ -28,10 +28,10 @@ Complete once every variant carries a name and an axis, with no two at the same 
 
 ## Phase 4 — Harness
 
-- A dev server exists → an isolated route at `/prototypes/<slug>` that nothing in production imports.
-- Otherwise → a single self-contained HTML file.
+- With a dev server, use one file per variant and a small picker on an isolated `/prototypes/<slug>` route that nothing in production imports.
+- Otherwise, inline the picker and all variants in one self-contained HTML file.
 
-One file per variant plus a small harness file. Load `picker.md` now and build precisely what it specifies. Show a single variant at a time, at full size, in the real context: a toast gets a page behind it, a card its siblings, a button its form. Never side-by-side thumbnails; they distort spacing and scale. Switching is instant and unanimated, since it happens 100+ times a session.
+Load `picker.md` now and build precisely what it specifies. Show a single variant at a time, at full size, in the real context: a toast gets a page behind it, a card its siblings, a button its form. Never side-by-side thumbnails; they distort spacing and scale. Switching is instant and unanimated, since it happens 100+ times a session.
 
 ## Phase 5 — Hand off
 

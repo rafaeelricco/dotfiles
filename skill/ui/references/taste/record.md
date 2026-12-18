@@ -161,21 +161,9 @@ Look at every screenshot before writing. Then, following `extract.md` and `class
 6. `design-system.txt`, following `design-system.md`;
 7. the site's entry in `<skill>/catalog/catalog.json` (create the file when missing).
 
-Check every file against its schema using an available Python with `jsonschema`. If unavailable,
-use `uv run --no-project --no-config --isolated --with jsonschema==4.23.0 python -I` to keep project
-configuration and local imports out of validation. Run the body below with the host shell's
-supported syntax, passing `<skill>` and `<name>` as its two script arguments. Fix every reported error. If the validator cannot run, validation is incomplete.
-
-```python
-import glob, json, sys, jsonschema
-skill, name = sys.argv[1:]; d = f"{skill}/catalog/{name}"
-S = lambda n: jsonschema.Draft202012Validator(json.load(open(f"{skill}/schemas/{n}.schema.json")),
-                                              format_checker=jsonschema.FormatChecker())
-files = [("site", f"{d}/site.json"), ("design", f"{d}/design.json"), ("catalog", f"{skill}/catalog/catalog.json")]
-files += [("section", f) for f in glob.glob(f"{d}/sections/*.json")] + [("motion", f) for f in glob.glob(f"{d}/motion/*.json")]
-bad = [f"{f}: {list(e.path)} {e.message}" for n, f in files for e in S(n).iter_errors(json.load(open(f)))]
-print("\n".join(bad) or f"{len(files)} files valid")
-```
+Run `python -I "<skill>/scripts/validate_record.py" "<name>"` with `jsonschema` installed.
+If unavailable, use `uv run --no-project --no-config --isolated --with jsonschema==4.23.0 python -I "<skill>/scripts/validate_record.py" "<name>"` so local imports and project configuration cannot affect validation.
+Fix each reported error and rerun. Validation is incomplete until the command succeeds.
 
 ## 6. Close and report
 

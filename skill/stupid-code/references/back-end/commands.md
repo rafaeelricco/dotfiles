@@ -2,7 +2,7 @@
 
 Assumes: an event-sourced back end with WebSocket stream endpoints, and the shared `@lib`.
 
-Put all writes for a command in one synchronous generator so they commit or roll back together. The [runner](domain.md)
+Group dependent writes in one synchronous generator so they commit or roll back together. The [runner](domain.md)
 replays it whole on version conflict. Pass the runner to the [command operation](templates/command.md#command-operation)
 in the handler's own module. Extract a shared transaction helper only for behavior several commands need.
 
@@ -65,7 +65,13 @@ function deleteDecision(
 
 ## Effects outside the store
 
-Effects that are not event-store writes (a session, a one-time code, mail, a sealed secret) reach the handler as arguments beside the event-store runner. They run outside the generator, sequenced with `.chain`, because the generator may rerun and its rollback can't undo them ([domain.md](domain.md#store-operations)). A service that can refuse resolves `Result<Failure<"case">, Proof>`, so the handler lifts the service's own reason instead of rebuilding it from a boolean. The handler is one flat `.chain` per step:
+Use the [transaction boundary](services.md#store-access-always-cleans-up) to decide where each write runs.
+Pass independent services to the handler beside the runner. Keep remote calls outside the
+[generator](domain.md#store-operations) because a replay can repeat them and rollback cannot undo them.
+A service that can refuse resolves `Result<Failure<"case">, Proof>` so the handler can lift its reason directly.
+
+For example, use separate steps only if consuming an invite remains valid when adding a member fails.
+If membership and consumption must commit together, perform both in one transaction.
 
 ```ts
 Future.fromResult(Email.parse(payload.email))

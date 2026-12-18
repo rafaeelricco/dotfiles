@@ -58,6 +58,15 @@ was emitted.
 The HTTP adapters are tested once, one layer up: a decode failure answers 400, a guard denial 401, and a handler
 rejection's status and body reach the response verbatim.
 
+For an owner-scoped command, try a different authenticated user and a missing aggregate. Expect the
+same refusal and no new events. Then check that the owner succeeds and a repeat emits nothing.
+
+## Atomic writes
+
+In the integration suite, fail the event append after a sealed-secret deletion. Read both stores from
+a fresh transaction and assert the row remains and the stream is unchanged. Verify a successful retry
+removes the row and appends exactly one secret-free event.
+
 ## Stream handlers
 
 A stream handler sends progress through its emit callback and settles its `Future` with the terminal event. Call it
@@ -83,6 +92,10 @@ sockets, or call the socket handler with a fake peer.
 Drive a reaction through the reaction boundary with a recording queue and a transactional receipt fixture. Check the
 first enqueue, a duplicate, a superseded decision, and a failed enqueue followed by redelivery. A failed transaction
 rolls back its receipt.
+
+For [external effects](consumers.md#external-effects), interrupt the worker after the provider accepts
+the request and before local completion. With provider deduplication, assert two attempts reuse one
+key and produce one effect. Without it, exercise the chosen duplicate or reconciliation policy.
 
 ## Evals
 

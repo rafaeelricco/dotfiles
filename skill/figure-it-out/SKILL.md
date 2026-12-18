@@ -2,51 +2,58 @@
 name: figure-it-out
 description: "Design an auditable playbook when no narrower one fits: a large migration, an ambitious multi-part change, or work a human reviews after stepping away. Scales rigor to the task, runs a hypothesis loop, and logs decisions. Use for /figure-it-out or 'figure it out'."
 disable-model-invocation: true
+requires: architect
 ---
 
 # Figure it out
 
-When the task matches no playbook, design one. The deliverable before any code is the workflow itself: a sequence of phases that scales rigor to the task, runs the scientific method, and leaves a decision trail a human can audit after stepping away.
-
-## Start
-
-Open a todolist whose first item is to read the Principles section of the **poteto-mode** skill. Then add the phases below as todos.
+When no narrower playbook fits, write one before coding. Track the five phases as tasks.
 
 ## Phase A: Frame
 
-Ground first, then commit. Don't start the run until you can state:
+Inspect the starting state. Define an observable result that would prove success
+and what would disprove it. Estimate the units of work, effort and blockers.
+Default to stronger checks for irreversible or wide changes. Scale down for
+low-risk, reversible work. Name the evidence each check must produce.
 
-- The definition of done as a falsifiable predicate (the **prove-it-works** principle skill).
-- Scope, quantified: rough units and effort, plus the blockers grounding surfaced.
-- The rigor level, biased high. One-way doors and high blast radius get more. Reversible low-stakes steps get less. Rigor is gates and artifacts, not "try harder".
-
-Present the framing and tradeoffs before committing to a long run. Reversible work proceeds (the **never-block-on-the-human** principle skill), but a multi-hour run earns one checkpoint.
+Present the scope and tradeoffs before a long run. Continue authorized,
+reversible work and include one checkpoint for a multi-hour run.
 
 ## Phase B: Design the workflow
 
-Decompose into atomic, independently-landable units. Sequence riskiest-unknown-first. Scaffold and verification come before features (the **foundational-thinking** principle skill).
+Write down the phases for review. Split the work into independently shippable
+units and tackle the riskiest unknown first. Build the scaffolding and checks
+before features. Capture a baseline so each result has a point of comparison.
 
-- Build the verification harness before the work, with the baseline captured from the pre-change state, so the check reads as "old value vs new value".
-- For one-way-door design decisions, run the **architect** skill (it runs **arena**). Skip it for mechanical work whose shape is already concrete. A second arena over a settled design is over-engineering (the **laziness-protocol** principle skill).
-- Decide what fans out. Parallelize only across seams, and give each worker its own worktree or branch (the **separate-before-serializing-shared-state** principle skill). Don't over-fan. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
-- Write the designed phase list down. That list is what the human reviews.
+- Run the `architect` skill for irreversible design choices. Skip settled,
+  mechanical work and leave design comparisons to that skill.
+- Parallelize only independent units. Give each writer a separate worktree or
+  branch. Match reasoning effort to the difficulty of the assignment when the
+  host supports it.
 
-Then execute the design. Add its steps to the todolist as concrete items between the Phase C and Phase D entries. Run each under the Phase C loop discipline, and weave the Phase D log through them, a row as each step lands, rather than saving the whole trail for the end.
+Add the units under Phase C. Record each result in Phase D as you go.
 
 ## Phase C: Run the loop
 
-Each unit is an experiment. State the hypothesis, make the smallest change, measure against the predicate on the real artifact, keep it if it advanced, revert it if it didn't. Apply the **sequence-verifiable-units** principle skill, verifying each unit before starting the next instead of batching checks at the end.
+For each unit, state the hypothesis, make the smallest change and measure the
+real artifact against the success criteria before starting the next unit.
+Keep progress and revert only your unsuccessful change. Check the measurement
+if a result looks too easy. A worker's report alone cannot establish success.
 
-- Verify by inspecting the artifact, never a self-report. When something passes too easily, suspect the observation method before the system.
-- Pair delegated work with a judge. If a worker games the gate, reset and harden the contract. If the gate itself is wrong, fix the gate in its own change rather than routing around it.
-- A verdict is VERIFIED, NOT VERIFIED, or INCONCLUSIVE. Inconclusive is not a pass. Don't hide a negative.
+Pair delegated work with an independent judge. If a worker bypasses a check,
+discard the result, tighten the brief and retry. Fix a faulty check separately.
+
+Record VERIFIED, NOT VERIFIED or INCONCLUSIVE. Only VERIFIED passes.
 
 ## Phase D: Keep the audit trail
 
-Log the run via the **show-me-your-work** skill. figure-it-out's work is usually ambitious enough to commit the trail so the reviewer can read it in the PR. The trail plus the diff is what lets the human come back and trust the work.
+Log each unit's hypothesis, change, evidence, verdict and decision in a file
+the reviewer can find. Include the log with the diff when a commit is authorized
+and the log is suitable for the PR.
 
 ## Phase E: Verify and hand back
 
-Check the whole against the Phase A predicate on the real product, not just the harness. Encode any recurring correction as a gate, a lint rule, a check, or a script (the **encode-lessons-in-structure** principle skill).
+Check the complete product against the Phase A criteria. Turn recurring
+corrections into automated checks.
 
-**Reply:** the playbook you designed, the rigor level and why, the decision-trail path, what's verified against the predicate, and what's still open.
+Report the playbook, rigor and rationale, log path, verified results and open items.

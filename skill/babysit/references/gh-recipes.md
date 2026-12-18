@@ -11,43 +11,25 @@ gh pr view --json number,url,state,isDraft,mergedAt,closedAt,headRefName,headRef
 
 No positional argument resolves the PR from the current branch.
 
-## Unresolved review threads
+## Review snapshot
 
-`isResolved` / `isOutdated` are the dedup marker — server-side, shared across
-machines.
-
-```bash
-gh api graphql -f query='
-query($owner:String!,$repo:String!,$pr:Int!){
-  repository(owner:$owner,name:$repo){
-    pullRequest(number:$pr){
-      reviewThreads(first:100){
-        nodes{
-          id isResolved isOutdated
-          comments(first:20){nodes{
-            databaseId createdAt author{login __typename} authorAssociation path line originalLine body url
-          }}
-        }
-      }
-    }
-  }
-}' -F owner=OWNER -F repo=REPO -F pr=NUMBER \
-  --jq '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved==false and .isOutdated==false)'
-```
-
-`author.__typename` is required for **Author class** step 2 (User vs Bot/App).
-
-## Review submissions and PR issue comments
+Run the installed skill's read-only helper with Python 3.9+ and authenticated
+`gh`. Resolve `BABYSIT` to the directory containing babysit's `SKILL.md`.
 
 ```bash
-gh api repos/OWNER/REPO/pulls/N/reviews --paginate --jq '.[] | select(.state != "PENDING") | {login: .user.login, type: .user.type, author_association, state, body, commit_id, submitted_at}'
-gh api repos/OWNER/REPO/issues/N/comments --paginate --jq '.[] | {login: .user.login, type: .user.type, author_association, body, created_at}'
+python3 "$BABYSIT/scripts/review_state.py" OWNER/REPO NUMBER
 ```
 
-REST exposes account type under `user.type` (`User` / `Bot`) and login under
-`user.login` — both are required for classification. REST `author_association`
-is required for Gather trust. `PENDING` reviews are
-unpublished drafts — drop them and their inline comments.
+Use only a successful read matching the checked `head`. An error, missing
+data or changed head means **unknown**. Retry or use an equivalent complete
+read before acting. Never substitute an empty list.
+
+- `threads` contains published inline comments, including resolved threads
+  for review deltas. `unresolved` lists all open thread IDs for the merge
+  gate. `active` excludes outdated ones for fixes.
+- `reviews` and `comments` contain published review submissions and PR issue
+  comments. Use source `id`, `url`, `author.login`, `authorAssociation` and
+  `route` for validation and routing.
 
 ## Checks
 
@@ -77,12 +59,17 @@ gh api repos/OWNER/REPO/actions/jobs/JOB_ID/logs > /tmp/babysit-job-JOB_ID.log
 
 `--paginate` matters: a matrix build exceeds one page of 100 jobs.
 
-## Rerun, and how many attempts already ran
+## Rerun budget
 
 ```bash
-gh api repos/OWNER/REPO/actions/runs/RUN_ID --jq '.run_attempt'
-gh run rerun RUN_ID --failed
+python3 "$BABYSIT/scripts/review_state.py" OWNER/REPO NUMBER --reruns
 ```
+
+Require a successful read on the current `head`, the finished failed run in
+`attempts`, and positive `remaining`. Rerun one workflow at a time with
+`gh run rerun RUN_ID --failed --repo OWNER/REPO`. Wait for its attempt to
+advance before spending another slot, since the first request may still be
+propagating.
 
 ## Reply and resolve
 

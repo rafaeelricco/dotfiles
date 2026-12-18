@@ -69,7 +69,7 @@ const envDecoder = D.object({
 - An optional integration is a `Maybe<Client>` that startup builds from its decoded settings. Code that needs the
   client takes the client ([types](../types.md#transitions-and-narrowest-input)), and a route reachable without one
   maps `Nothing` to its own reply (a 503, an error redirect).
-- A command runs a service call outside the event-store generator
+- A command calls external providers outside the event-store generator
   ([commands](commands.md#effects-outside-the-store)); a reaction follows the receipt rules
   ([consumers](consumers.md#receipts-one-transaction-with-the-effect)).
 - A callback URL is the configured public API URL plus its path, so it keeps any path prefix.
@@ -91,9 +91,11 @@ const envDecoder = D.object({
   to their wrapper, so the compiler, not review, rejects raw access.
 - One read-store transaction runner is exported as both reader and writer, since the store satisfies both, and each
   caller asks for the narrower one.
-- A service's own table (sealed secrets, one-time codes) gets its own short read-committed transaction. A write that
-  must commit with events runs in the event store's repeatable-read transaction together with them
-  ([domain](domain.md#conflicts-and-retries)).
+- Use a short read-committed transaction only for an independent service write. When a row change and
+  its event must succeed together, expose the row change as a store operation on the event store's
+  [repeatable-read transaction](domain.md#conflicts-and-retries). For example, delete a disconnected
+  account's sealed secret and append its secret-free event on that same transaction. Either failure
+  rolls back both writes.
 
 ## Logs
 

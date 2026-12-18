@@ -51,10 +51,10 @@ With a body, write the message to a temp file so backticks stay literal:
 ```bash
 msg="$(mktemp)"
 cat >"$msg" <<'MSG'
-Imperative title, capitalized, no period, no prefix
+Reject expired invitations
 
-- Imperative sentence describing one change, with `symbols` in backticks.
-- Tests assert the corrected behavior.
+- Check `expires_at` before accepting an invitation.
+- Cover expired invitations with a regression test.
 MSG
 git commit -F "$msg"
 rm -f "$msg"
@@ -63,5 +63,5 @@ rm -f "$msg"
 Title only:
 
 ```bash
-git commit -m "Imperative title, capitalized, no period, no prefix"
+git commit -m "Reject expired invitations"
 ```
