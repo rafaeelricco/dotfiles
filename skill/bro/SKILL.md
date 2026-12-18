@@ -1,6 +1,6 @@
 ---
-name: bro
-description: Restate the last reply in plain words, with no jargon. Use for /bro.
+name: "bro"
+description: "Restate the last reply in plain words, with no jargon. Use for /bro."
 disable-model-invocation: true
 ---
 

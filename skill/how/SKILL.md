@@ -1,10 +1,6 @@
 ---
-name: how
-description: >
-  Explain how code works now: subsystem architecture, runtime flow, onboarding
-  mental models, and where new code should live ("which package owns this",
-  "is this the right layer"). Use for "how does X work" and walkthroughs before
-  a change. Use why for motivation.
+name: "how"
+description: "Explain how code works now: subsystem architecture, runtime flow, onboarding mental models, and where new code should live (\"which package owns this\", \"is this the right layer\"). Use for \"how does X work\" and walkthroughs before a change. Use why for motivation."
 ---
 
 # How

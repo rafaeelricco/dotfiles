@@ -320,6 +320,29 @@ function Test-DotfilesCommand {
     $script:DotfilesCommandCache[$Name]
 }
 
+function Get-DotfilesAsideAccounts {
+    $aside = Get-DotfilesItem (Join-Path $HOME '.aside')
+    if ($aside -isnot [IO.DirectoryInfo] -or (Test-DotfilesLink $aside)) { return }
+    $users = Get-DotfilesItem (Join-Path $aside.FullName 'u')
+    if ($users -isnot [IO.DirectoryInfo] -or (Test-DotfilesLink $users)) { return }
+    foreach ($account in (Get-ChildItem -LiteralPath $users.FullName -Directory -Force -ErrorAction SilentlyContinue)) {
+        if ($account.Name -notmatch '\A[0-9]+\z' -or (Test-DotfilesLink $account)) { continue }
+        $skills = Get-DotfilesItem (Join-Path $account.FullName 'skills')
+        if ($skills -isnot [IO.DirectoryInfo] -or (Test-DotfilesLink $skills)) { continue }
+        $userSkills = Get-DotfilesItem (Join-Path $skills.FullName 'user')
+        if ($null -ne $userSkills -and ($userSkills -isnot [IO.DirectoryInfo] -or (Test-DotfilesLink $userSkills))) { continue }
+        $account.FullName
+    }
+}
+
+function Assert-DotfilesAsideAccounts {
+    param([string[]]$Accounts)
+    $current = @(Get-DotfilesAsideAccounts)
+    foreach ($account in $Accounts) {
+        if ($account -cnotin $current) { throw 'Aside accounts changed during confirmation. Rerun the command.' }
+    }
+}
+
 function Get-DotfilesManagers {
     $items = [Collections.Generic.List[object]]::new()
     $claude = if ($env:CLAUDE_CONFIG_DIR) { Get-DotfilesFullPath $env:CLAUDE_CONFIG_DIR } else { Get-DotfilesFullPath (Join-Path $HOME '.claude') }
@@ -334,6 +357,9 @@ function Get-DotfilesManagers {
         @{ Name = 'Hermes'; Home = $hermes; Skip = 'SkipHermes'; Cmd = 'hermes'; Guidance = ''; SkillDir = 'skills' },
         @{ Name = 'Cursor'; Home = $cursor; Skip = 'SkipCursor'; Cmd = ''; Guidance = ''; SkillDir = 'skills' }
     )
+    foreach ($account in (Get-DotfilesAsideAccounts)) {
+        $defs += @{ Name = 'Aside'; Home = $account; Skip = 'SkipAside'; Cmd = ''; Guidance = ''; SkillDir = 'skills/user' }
+    }
     foreach ($def in $defs) {
         $skip = [bool]$script:Options[$def.Skip]
         $detected = ($def.Cmd -and (Test-DotfilesCommand $def.Cmd)) -or
@@ -496,9 +522,12 @@ function Get-DotfilesLinkPlan {
         foreach ($skill in $Selection.Skills) { $selectedNames.Add($skill) | Out-Null }
         $knownRoots = @($script:State.Sources) + @($Root)
         $dirs = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+        $asideDirs = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
         foreach ($manager in $managers) {
             if ($manager.Skip -or -not $manager.Detected) { continue }
-            $dirs.Add((Join-Path $manager.Home $manager.SkillDir)) | Out-Null
+            $dir = Join-Path $manager.Home $manager.SkillDir
+            $dirs.Add($dir) | Out-Null
+            if ($manager.Name -eq 'Aside') { $asideDirs.Add($dir) | Out-Null }
         }
         if (-not $script:Options.SkipCodex -and ($managers | Where-Object { $_.Name -eq 'Codex' -and $_.Detected })) { $dirs.Add((Join-Path $HOME '.agents/skills')) | Out-Null }
         foreach ($dir in $dirs) {
@@ -506,6 +535,7 @@ function Get-DotfilesLinkPlan {
             foreach ($entry in @(Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue)) {
                 if ($selectedNames.Contains($entry.Name) -or -not (Test-DotfilesLink $entry)) { continue }
                 $linkTarget = Get-DotfilesLinkTarget $entry
+                if ($asideDirs.Contains($dir) -and -not (Test-DotfilesTrackedLink $entry.FullName $linkTarget $script:State)) { continue }
                 $owned = $false
                 foreach ($sourceRoot in $knownRoots) {
                     if ((Test-DotfilesPathInside $linkTarget $sourceRoot) -and (Test-DotfilesValidSourceRoot $sourceRoot)) { $owned = $true; break }
@@ -514,7 +544,8 @@ function Get-DotfilesLinkPlan {
             }
         }
     }
-    [pscustomobject]@{ Rows = @($rows); Targets = @($targets); LegacySkillDirs = @($legacySkillDirs); ForeignSkillDirs = @($foreignSkillDirs) }
+    $aside = @($managers | Where-Object { $_.Name -eq 'Aside' -and -not $_.Skip } | ForEach-Object Home)
+    [pscustomobject]@{ Rows = @($rows); Targets = @($targets); LegacySkillDirs = @($legacySkillDirs); ForeignSkillDirs = @($foreignSkillDirs); AsideAccounts = $aside }
 }
 
 function Get-WindowsTerminalSettingsPath {
@@ -833,7 +864,7 @@ Available skills: $($skills -join ' ')
 Options: -DryRun / --dry-run, -Help / -h / --help,
          -SkipClaude / --skip-claude, -SkipCodex / --skip-codex,
          -SkipGrok / --skip-grok, -SkipCursor / --skip-cursor,
-         -SkipHermes / --skip-hermes, -SkipTerminal
+         -SkipHermes / --skip-hermes, -SkipAside / --skip-aside, -SkipTerminal
 
 The bundle cache defaults to $((Get-DotfilesHomePath)). DOTFILES_HOME overrides it.
 "@ | Write-Host
@@ -841,7 +872,7 @@ The bundle cache defaults to $((Get-DotfilesHomePath)). DOTFILES_HOME overrides 
 
 function ConvertTo-DotfilesOptions {
     param([Parameter(Mandatory)][AllowEmptyCollection()][AllowNull()][string[]]$Arguments, [string]$Action)
-    $options = @{ DryRun = $false; Help = $false; SkipClaude = $false; SkipCodex = $false; SkipGrok = $false; SkipCursor = $false; SkipHermes = $false; SkipTerminal = $false; Names = [Collections.Generic.List[string]]::new() }
+    $options = @{ DryRun = $false; Help = $false; SkipClaude = $false; SkipCodex = $false; SkipGrok = $false; SkipCursor = $false; SkipHermes = $false; SkipAside = $false; SkipTerminal = $false; Names = [Collections.Generic.List[string]]::new() }
     foreach ($argument in $Arguments) {
         switch -Regex ($argument.ToLowerInvariant()) {
             '^(-help|-h|--help)$' { $options.Help = $true; continue }
@@ -850,6 +881,7 @@ function ConvertTo-DotfilesOptions {
             '^(-skipcodex|--skip-codex)$' { $options.SkipCodex = $true; continue }
             '^(-skipgrok|--skip-grok)$' { $options.SkipGrok = $true; continue }
             '^(-skipcursor|--skip-cursor)$' { $options.SkipCursor = $true; continue }
+            '^(-skipaside|--skip-aside)$' { $options.SkipAside = $true; continue }
             '^(-skiphermes|--skip-hermes)$' { $options.SkipHermes = $true; continue }
             '^(-skipterminal|--skip-terminal)$' { $options.SkipTerminal = $true; continue }
             '^(-yes|-y|--yes|-override|--override|-local|--local|-dir(?:$|:|=)|--dir(?:$|=)|-skills|--skills)$' { throw "removed option '$argument'. Skill names are positional; run install.ps1 -Help for usage." }
@@ -906,6 +938,7 @@ function Invoke-DotfilesInstall {
             }
             if (-not (Test-DotfilesValidSourceRoot $source)) { throw "untrusted source root in lifecycle state: $source" }
         }
+        Assert-DotfilesAsideAccounts $plan.AsideAccounts
         Install-DotfilesPlan -Root $root -Selection $selection -Plan $plan
     } finally { Exit-DotfilesMutationLock }
 }
@@ -961,6 +994,7 @@ function Invoke-DotfilesUninstall {
     if ($state.Records.Count -eq 0) { Write-Host 'No dotfiles lifecycle state found; no owned changes to remove.'; return }
     Enter-DotfilesMutationLock $state
     try {
+        $aside = @(Get-DotfilesAsideAccounts)
         $state = Read-DotfilesUninstallState
         $links = @(Get-DotfilesManagedLinksForRemoval $state)
         $rows = @($links | ForEach-Object { [pscustomobject]@{ Kind='remove'; Action='remove managed link'; Destination=$_.FullName; Target=(Get-DotfilesLinkTarget $_) } })
@@ -971,6 +1005,7 @@ function Invoke-DotfilesUninstall {
             $answer = [Console]::In.ReadLine()
             if (-not [string]::IsNullOrWhiteSpace($answer) -and $answer.Trim() -notmatch '^(?i:y|yes)$') { Write-Host 'Uninstall cancelled; no changes were made.'; return }
         }
+        Assert-DotfilesAsideAccounts $aside
         foreach ($link in $links) { Remove-DotfilesLink $link; Write-Host "removed managed link: $($link.FullName)" }
         if ($IsWindows) { Undo-DotfilesTerminalDeltas $state }
         Remove-DotfilesEmptyDirectories $state

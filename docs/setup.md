@@ -13,7 +13,9 @@ a checkout, not to install a published bundle.
 The scripts configure agent instructions and skills. They do not install,
 remove, or authenticate agent CLIs. Claude Code, Codex, Grok, and Hermes are
 configured when detected on `PATH` and not skipped; PowerShell also recognizes
-existing agent configuration directories. Cursor is detected through `~/.cursor`. Claude explicit-only skills remain available through explicit invocation.
+existing agent configuration directories. Cursor is detected through `~/.cursor`.
+Aside is detected through existing `~/.aside/u/<number>/skills` directories.
+Claude explicit-only skills remain available through explicit invocation.
 Windows symlinks require Developer Mode or suitable privileges. Run as your normal user.
 
 The `ui` skill's `record` job uses the harness's native browser tools; their selection,
@@ -84,6 +86,7 @@ steps such as commits.
 | `--skip-codex`  | `-SkipCodex`    | Skip Codex during installation.                  |
 | `--skip-grok`   | `-SkipGrok`     | Skip Grok during installation.                   |
 | `--skip-cursor` | `-SkipCursor`   | Skip Cursor during installation.                 |
+| `--skip-aside`  | `-SkipAside`    | Skip all Aside accounts during installation.    |
 | `--skip-hermes` | `-SkipHermes`   | Skip Hermes during installation.                 |
 | —               | `-SkipTerminal` | Skip Windows profile, theme, and terminal setup. |
 
@@ -185,6 +188,13 @@ PowerShell also maintains Codex compatibility links in `~/.codex/skills`.
 Hermes uses per-skill links without replacing its skills tree; bundled and hub
 skills stay. Its Windows home defaults to `%LOCALAPPDATA%\hermes`.
 Cursor gets skills only, and also reads Claude/shared-agent skills for compatibility.
+
+Aside gets one link per skill at `~/.aside/u/<number>/skills/user/<name>` in
+every initialized account. No Aside CLI is required. The installer skips
+symlinked account paths and leaves `skills/builtin` alone. Run
+`bash scripts/install.sh --dry-run` to preview the accounts and links.
+New accounts receive skills the next time you run the installer.
+
 The retired Claude marketplace is not removed automatically.
 
 ## Windows terminal

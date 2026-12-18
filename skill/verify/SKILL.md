@@ -1,9 +1,6 @@
 ---
-name: verify
-description: >
-  Check a change against its requirements with real-interface checks and the
-  affected regression suites. Use when asked to verify work, or when an
-  implementation or PR workflow needs validation.
+name: "verify"
+description: "Check a change against its requirements with real-interface checks and the affected regression suites. Use when asked to verify work, or when an implementation or PR workflow needs validation."
 ---
 
 # Verify

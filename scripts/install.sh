@@ -24,6 +24,7 @@ Options:
   --skip-grok     Skip Grok.
   --skip-cursor   Skip Cursor.
   --skip-hermes   Skip Hermes.
+  --skip-aside    Skip all Aside accounts.
   -h, --help      Show this help and available skills.
 
 Environment:
@@ -84,7 +85,7 @@ resolve_skill() {
 
 parse_arguments() {
   local positional=0 arg
-  SKIP_CLAUDE=0; SKIP_CODEX=0; SKIP_GROK=0; SKIP_CURSOR=0; SKIP_HERMES=0; DRY_RUN=0
+  SKIP_CLAUDE=0; SKIP_CODEX=0; SKIP_GROK=0; SKIP_CURSOR=0; SKIP_HERMES=0; SKIP_ASIDE=0; DRY_RUN=0
   while [ "$#" -gt 0 ]; do
     arg="$1"
     case "${arg}" in
@@ -94,6 +95,7 @@ parse_arguments() {
       --skip-grok) SKIP_GROK=1 ;;
       --skip-cursor) SKIP_CURSOR=1 ;;
       --skip-hermes) SKIP_HERMES=1 ;;
+      --skip-aside) SKIP_ASIDE=1 ;;
       -h|--help) usage; exit 0 ;;
       --yes|-y|--override|--local|--dir|--dir=*) fail_usage "removed or unsupported option: ${arg}; skill names are positional" ;;
       --*) fail_usage "unknown option: ${arg}" ;;
@@ -170,6 +172,9 @@ plan_skill_directory() {
       name="$(basename "${entry}")"
       [ -f "${SOURCE_ROOT}/skill/${name}/SKILL.md" ] && continue
       current="$(readlink "${entry}")"
+      if contains_word "${dir}" "${DOTFILES_ASIDE_DIRS[@]}"; then
+        dotfiles_link_recorded "${entry}" "${current}" || continue
+      fi
       if dotfiles_is_known_source "${current}"; then
         dotfiles_add_plan prune "${entry}" "${current}"
       fi
@@ -195,7 +200,7 @@ plan_skill_directory() {
 }
 
 discover_targets() {
-  local claude codex grok hermes cursor
+  local claude codex grok hermes cursor aside
   claude="$(absolute_env_path "${CLAUDE_CONFIG_DIR:-${HOME}/.claude}")"
   codex="$(absolute_env_path "${CODEX_HOME:-${HOME}/.codex}")"
   grok="$(absolute_env_path "${GROK_HOME:-${HOME}/.grok}")"
@@ -224,6 +229,12 @@ discover_targets() {
   if [ "${SKIP_CURSOR}" -eq 0 ] && [ -d "${cursor}" ]; then
     plan_skill_directory "${cursor}/skills"
     selected_target "${cursor}/skills"
+  fi
+  if [ "${SKIP_ASIDE}" -eq 0 ]; then
+    for aside in "${DOTFILES_ASIDE_DIRS[@]}"; do
+      plan_skill_directory "${aside}"
+      selected_target "${aside}"
+    done
   fi
 }
 
@@ -341,6 +352,7 @@ main() {
   render_plan
   if [ "${DRY_RUN}" -eq 1 ]; then echo "--dry-run: no changes made."; return 0; fi
   confirm_plan || return 0
+  if [ "${SKIP_ASIDE}" -eq 0 ]; then dotfiles_recheck_aside; fi
   apply_plan
   dotfiles_state_write
 }

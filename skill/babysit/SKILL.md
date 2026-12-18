@@ -1,9 +1,6 @@
 ---
-name: babysit
-description: >
-  Follow an open GitHub PR through review, CI, and conflicts until it is
-  merge-ready or needs outside action. Use when asked to babysit a
-  PR, resolve its review comments, or get its CI green.
+name: "babysit"
+description: "Follow an open GitHub PR through review, CI, and conflicts until it is merge-ready or needs outside action. Use when asked to babysit a PR, resolve its review comments, or get its CI green."
 requires: verify create-pr blast-radius
 ---
 

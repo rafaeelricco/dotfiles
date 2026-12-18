@@ -173,6 +173,82 @@ class LifecycleCases:
         self.assertTrue(guidance.is_symlink())
         self.assertEqual(guidance.resolve(), (self.source / "INSTRUCTIONS.md").resolve())
 
+    def test_aside_full_install_and_uninstall_across_accounts(self):
+        root = self.home / ".aside" / "u"
+        accounts = [root / account / "skills" for account in ("0", "12")]
+        for skills in accounts:
+            skills.mkdir(parents=True)
+        builtin = accounts[0] / "builtin" / "verify"
+        private = accounts[1] / "user" / "private"
+        for folder in (builtin, private):
+            folder.mkdir(parents=True)
+            (folder / "SKILL.md").write_text("keep")
+        alias = accounts[1] / "user" / "my-verify"
+        alias.symlink_to(self.source / "skill/verify", target_is_directory=True)
+        (root / "guest" / "skills").mkdir(parents=True)
+        (root / "2").mkdir()
+        self.assert_success(self.invoke(self.skip_flags()))
+        expected = {p.parent.name for p in (self.source / "skill").glob("*/SKILL.md")}
+        self.assertEqual(self.names(), expected)
+        for skills in accounts:
+            links = {p.name for p in (skills / "user").glob("*") if p.is_symlink()}
+            self.assertEqual(links, expected | ({"my-verify"} if skills == accounts[1] else set()))
+            self.assertEqual((skills / "user" / "verify").resolve(), self.source / "skill" / "verify")
+        self.assertFalse((root / "guest" / "skills" / "user").exists())
+        self.assertFalse((root / "2" / "skills").exists())
+        self.assert_success(self.invoke(action="uninstall"))
+        self.assertTrue(alias.is_symlink())
+        for skills in accounts:
+            self.assertFalse(any(p.is_symlink() for p in (skills / "user").glob("*") if p != alias))
+        for folder in (builtin, private):
+            self.assertEqual((folder / "SKILL.md").read_text(), "keep")
+
+    def test_aside_only_selected_install_and_preview(self):
+        skills = self.home / ".aside" / "u" / "0" / "skills"
+        skills.mkdir(parents=True)
+        options = ["create-pr", "--skip-codex"] + self.skip_flags()
+        self.assert_success(self.invoke(options + ["--dry-run"]))
+        self.assertFalse((skills / "user").exists())
+        self.assertFalse(self.state.exists())
+        self.assert_success(self.invoke(options))
+        self.assertEqual({p.name for p in (skills / "user").glob("*")}, CREATE_PR)
+        self.assertFalse(self.skills.exists())
+
+    def test_aside_uninstall_ignores_redirected_account(self):
+        account = self.home / ".aside/u/0"
+        (account / "skills").mkdir(parents=True)
+        self.assert_success(self.invoke(["verify", "--skip-codex"] + self.skip_flags()))
+        account.rename(self.home / "original")
+        other = self.home / "other"
+        (other / "skills/user").mkdir(parents=True)
+        account.symlink_to(other, target_is_directory=True)
+        self.assert_success(self.invoke(action="uninstall"))
+        self.assertTrue((other / "skills/user").is_dir())
+
+    def test_aside_preserves_conflicting_custom_skill(self):
+        custom = self.home / ".aside/u/0/skills/user/verify"
+        custom.mkdir(parents=True)
+        (custom / "SKILL.md").write_text("private")
+        result = self.invoke(["verify", "--skip-codex"] + self.skip_flags())
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(custom.is_symlink())
+        self.assertEqual((custom / "SKILL.md").read_text(), "private")
+
+    def test_aside_skip_and_symlinked_account(self):
+        root = self.home / ".aside" / "u"
+        skills = root / "0" / "skills"
+        skills.mkdir(parents=True)
+        external = self.base / "external"
+        (external / "skills").mkdir(parents=True)
+        (root / "1").symlink_to(external, target_is_directory=True)
+        skip = "--skip-aside" if self.runtime == "bash" else "-SkipAside"
+        self.assert_success(self.invoke(["ui", skip] + self.skip_flags()))
+        self.assertFalse((skills / "user").exists())
+        self.assertEqual(self.names(), {"ui"})
+        self.assert_success(self.invoke(["verify"] + self.skip_flags()))
+        self.assertTrue((skills / "user" / "verify").is_symlink())
+        self.assertFalse((external / "skills" / "user").exists())
+
     def test_full_install_keeps_symlinked_agent_home(self):
         real = self.base / "real-codex"
         real.mkdir()
@@ -207,9 +283,9 @@ class LifecycleCases:
         self.assert_success(result)
         self.assertIn("create-pr", result.stdout)
         self.assertIn("ui", result.stdout)
-        flags = (["--dry-run", "--help", "--skip-claude", "--skip-codex", "--skip-grok", "--skip-cursor", "--skip-hermes"]
+        flags = (["--dry-run", "--help", "--skip-claude", "--skip-codex", "--skip-grok", "--skip-cursor", "--skip-hermes", "--skip-aside"]
                  if self.runtime == "bash" else
-                 ["-DryRun", "-Help", "-SkipClaude", "-SkipCodex", "-SkipGrok", "-SkipCursor", "-SkipHermes", "-SkipTerminal"])
+                 ["-DryRun", "-Help", "-SkipClaude", "-SkipCodex", "-SkipGrok", "-SkipCursor", "-SkipHermes", "-SkipAside", "-SkipTerminal"])
         for flag in flags:
             self.assertIn(flag.lower(), result.stdout.lower())
         self.assertFalse(self.state.exists())
@@ -382,7 +458,9 @@ class LifecycleCases:
         version = (release / "VERSION").read_text().strip()
         base_url, immutable = self.serve_release()
         remote = release / ("install.sh" if self.runtime == "bash" else "install.ps1")
-        options = ["create-pr"] + self.skip_flags()
+        aside = self.home / ".aside" / "u" / "0" / "skills"
+        aside.mkdir(parents=True)
+        options = ["create-pr", "--skip-aside"] + self.skip_flags()
         dry = "--dry-run" if self.runtime == "bash" else "-DryRun"
         self.assert_success(self.invoke(options + [dry], script=remote, env={"DOTFILES_BASE_URL": base_url}))
         cache = Path(self.env["XDG_DATA_HOME"]) / "dotfiles"
@@ -390,6 +468,7 @@ class LifecycleCases:
         self.assertFalse(self.state.exists())
         self.assert_success(self.invoke(options, script=remote, env={"DOTFILES_BASE_URL": base_url}))
         self.assertEqual(self.names(), CREATE_PR)
+        self.assertFalse((aside / "user").exists())
         self.assertEqual((cache / "VERSION").read_text().strip(), version)
         for name in CREATE_PR:
             self.assertEqual((self.skills / name).resolve(), (cache / "skill" / name).resolve())
@@ -455,16 +534,20 @@ class LifecycleCases:
                          (Path(self.release) / "VERSION").read_bytes())
 
     def test_full_install_prunes_removed_managed_skill_only(self):
+        aside = self.home / ".aside/u/0/skills"
+        aside.mkdir(parents=True)
         obsolete = self.source / "skill/obsolete-skill"
         obsolete.mkdir()
         (obsolete / "SKILL.md").write_text("# Obsolete\n")
         self.assert_success(self.invoke(["obsolete-skill"] + self.skip_flags()))
+        self.assertTrue((aside / "user/obsolete-skill").is_symlink())
         shutil.rmtree(obsolete)
         foreign = self.skills / "private-skill"
         foreign.mkdir()
         (foreign / "SKILL.md").write_text("# Private\n")
         self.assert_success(self.invoke(self.skip_flags()))
         self.assertFalse((self.skills / "obsolete-skill").is_symlink())
+        self.assertFalse((aside / "user/obsolete-skill").is_symlink())
         self.assertTrue((foreign / "SKILL.md").is_file())
 
     def test_remote_rejects_unsafe_archives_before_cache_activation(self):
@@ -523,6 +606,8 @@ class LifecycleCases:
         base_url, _immutable = self.serve_release()
         env = self.env.copy()
         env["DOTFILES_BASE_URL"] = base_url
+        aside = self.home / ".aside" / "u" / "0" / "skills"
+        aside.mkdir(parents=True)
         suffix = ".ps1" if self.runtime == "powershell" else ""
         env["DOTFILES_TEST_URL"] = base_url.removesuffix("/dotfiles") + "/skills/verify" + suffix
         if self.runtime == "bash":
@@ -534,6 +619,7 @@ class LifecycleCases:
         result = subprocess.run(command, env=env, input="", text=True, capture_output=True, timeout=90)
         self.assert_success(result)
         self.assertEqual(self.names(), {"verify"})
+        self.assertTrue((aside / "user" / "verify").is_symlink())
 
 
 @unittest.skipIf(os.name == "nt" or not BASH, "native POSIX Bash required")

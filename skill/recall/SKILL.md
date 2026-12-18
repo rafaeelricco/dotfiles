@@ -1,11 +1,6 @@
 ---
-name: recall
-description: >
-  Rebuild the user's recent working context from their own chat history, live
-  repository state, and the shared record (user reports, prior fixes,
-  incidents), then hand back a tight current-state brief. Use for "recall my
-  work on X", "what have I been working on", "where did I leave off", or before
-  starting or resuming work.
+name: "recall"
+description: "Rebuild the user's recent working context from their own chat history, live repository state, and the shared record (user reports, prior fixes, incidents), then hand back a tight current-state brief. Use for \"recall my work on X\", \"what have I been working on\", \"where did I leave off\", or before starting or resuming work."
 ---
 
 # Recall

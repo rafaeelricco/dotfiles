@@ -1,5 +1,5 @@
 ---
-name: ui
+name: "ui"
 description: "Motion and UI craft. Use when adding, reviewing, auditing, choreographing, trimming, or speeding up motion in web, video, or Expo; building gestures or a mobile-native web feel; building, polishing, or stress-testing UI components; building a landing page; picking a UI library or setting up Sonner; recording a website's look to reuse it; saving design corrections as rules; writing Swift; or on /ui."
 argument-hint: "[build|review|audit|hunt|prototype|lib|vocab|choreograph|gesture|apple|perf|trim|compose|style|shape|polish|break|mobile|learn|adopt|page|record|expo|swift]"
 ---

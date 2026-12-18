@@ -50,6 +50,7 @@ Options:
   --skip-grok     Skip Grok.
   --skip-cursor   Skip Cursor.
   --skip-hermes   Skip Hermes.
+  --skip-aside    Skip all Aside accounts.
   -h, --help      Show help and available skills without downloading a bundle.
 
 Removed options: --yes, --override, --local, and --dir. Skill names are
@@ -69,7 +70,7 @@ validate_args() {
     case "${arg}" in
       -h|--help) usage; exit 0 ;;
       --yes|-y|--override|--local|--dir|--dir=*) die "removed or unsupported option: ${arg}; skill names are positional" ;;
-      --dry-run|--skip-claude|--skip-codex|--skip-grok|--skip-cursor|--skip-hermes) ;;
+      --dry-run|--skip-claude|--skip-codex|--skip-grok|--skip-cursor|--skip-hermes|--skip-aside) ;;
       --*) die "unknown option: ${arg}" ;;
     esac
   done

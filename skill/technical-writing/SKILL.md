@@ -1,12 +1,6 @@
 ---
-name: technical-writing
-description: >
-  Layered technical-writing standard: Diátaxis structure, Google developer
-  style sentences, STE instruction rules, and Global English syntax. Use when
-  writing or reviewing docs, RFCs, READMEs, PR descriptions, or commit messages,
-  and when creating or revising a requirements specification (SPEC.md) with
-  verifiable functional requirements, non-functional guarantees, and scope
-  boundaries.
+name: "technical-writing"
+description: "Layered technical-writing standard: Diátaxis structure, Google developer style sentences, STE instruction rules, and Global English syntax. Use when writing or reviewing docs, RFCs, READMEs, PR descriptions, or commit messages, and when creating or revising a requirements specification (SPEC.md) with verifiable functional requirements, non-functional guarantees, and scope boundaries."
 requires: unslop
 ---
 
