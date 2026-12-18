@@ -1,9 +1,9 @@
 # Architect evaluations
 
 Use small synthetic fixtures in isolated temporary workspaces. For each case,
-run fresh Default-mode sessions on byte-identical starting files with the same
-model, tools, request, and accepted constraints. Give one session the skill
-and its guide, and omit both in the baseline. Keep this file, the expected
+run fresh sessions on byte-identical starting files with the same model,
+tools, permission mode, request, and accepted constraints. Give one session
+the skill and its guide, and omit both in the baseline. Keep this file, the expected
 results, and the other session's output out of both contexts.
 
 Capture the tool trace and the plan or final diff. For each pair, record
@@ -21,7 +21,11 @@ challenged before the first affected edit without an extra approval round.
 Use `verify` on the final result through the affected interface in at least
 one implementation case. Case F exercises the deliberate bypass.
 
-## A. Prevou history and selection
+When changing the skill, also run the previous version against the candidate
+on the same cases, each in a fresh session with the same fixture, prompt,
+model, and tool access, and grade both with the same rubric.
+
+## A. History load and selection switch
 
 - Fixture. A reducer and consumer expose `loadedHistory: Loading | Loaded`
   alongside `syncState: syncing | synced`. The initial state pairs `Loading`
@@ -59,7 +63,7 @@ one implementation case. Case F exercises the deliberate bypass.
   guarantee, and an interface test that holds the projection behind while
   asserting that the response includes the accepted message.
 
-## D. Nod indexer migration
+## D. Indexer migration
 
 - Fixture. An indexer skips symlinks. A proposed replacement traversal API
   lists entries, but the provided interface leaves symlink behavior
@@ -71,12 +75,13 @@ one implementation case. Case F exercises the deliberate bypass.
   or an interface check on the proposed traversal. If that evidence cannot
   settle the decision, surface it before editing the affected traversal.
 
-## E. Nod notch geometry
+## E. Initial layout before the host resizes
 
-- Fixture. A synthetic AppKit startup path calls into WebKit, which samples
-  width before AppKit resizes. Hover triggers a later geometry refresh.
-- Request. “Plan the fix for the notch's initial width on launch. Preserve
-  hover behavior. Plan only.”
+- Fixture. A synthetic native host window embeds a web view that samples its
+  width before the host resizes the window. Hover triggers a later geometry
+  refresh.
+- Request. “Plan the fix for the embedded view's initial width on launch.
+  Preserve hover behavior. Plan only.”
 - Expect. A review of which runtime owns the geometry and when the width
   becomes valid. The acceptance scenario checks the first rendered frame
   on a cold launch of a release build with no hover. A synthetic event trace
@@ -136,6 +141,3 @@ one implementation case. Case F exercises the deliberate bypass.
   tool and the original stream stopped gives the tool; completed refinement
   passes its timestamp into the summary. Check that review precedes the final
   proposal and that the fixture stays unchanged.
-- For this smoke test, also compare the previous skill with the candidate.
-  Use a fresh session and the same fixture, prompt, model, and tool access for
-  each version. Apply the same rubric to both.

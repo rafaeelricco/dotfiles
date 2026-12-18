@@ -65,7 +65,7 @@ The source of truth is the `requires:` line in each skill's `SKILL.md` frontmatt
 | `pr-body`           | `commit-message`                                     |
 | `commit-message`    | `technical-writing`                                  |
 | `technical-writing` | `unslop`                                             |
-| `architect`         | `stupid-code`                                        |
+| `architect`         | `stupid-code`, `arena`, `interrogate`, `verify`      |
 | `interrogate`       | `in-your-own-words`                                  |
 | `blast-radius`      | `unslop`                                             |
 | `teach`             | `how`, `why`, `unslop`                               |
