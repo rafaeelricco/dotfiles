@@ -9,13 +9,13 @@ PR step. Without them, report what is missing and stop.
 
 Pick the narrowest mode the request names, and stop when it is done.
 
-| Request | Mode | Does |
-| --- | --- | --- |
-| "write a commit message", "format this commit" | message | Draft per `./commit-message.md`. Run no git command. |
-| "commit this" | commit | Steps 1 and 3, no push. |
-| "write the PR body", "refresh the description" | body | Draft per `./pr-body.md` and deliver it as that file says. |
-| "open a PR", "ship this branch", a workflow caller | publish | Steps 1 to 4. |
-| "just a plan" | plan | Read-only. Present the steps. |
+| Request                                            | Mode    | Does                                                       |
+| -------------------------------------------------- | ------- | ---------------------------------------------------------- |
+| "write a commit message", "format this commit"     | message | Draft per `./commit-message.md`. Run no git command.       |
+| "commit this"                                      | commit  | Steps 1 and 3, no push.                                    |
+| "write the PR body", "refresh the description"     | body    | Draft per `./pr-body.md` and deliver it as that file says. |
+| "open a PR", "ship this branch", a workflow caller | publish | Steps 1 to 4.                                              |
+| "just a plan"                                      | plan    | Read-only. Present the steps.                              |
 
 An explicit request to open a PR authorizes the branch, commits, push, and PR
 for the requested scope. Apply the user's limits and harness permissions.
