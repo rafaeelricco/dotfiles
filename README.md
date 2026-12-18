@@ -93,13 +93,6 @@ location and never fetch, reset, or clean Git state.
 Edits to linked checkout skills take effect immediately. Rerun installation after
 adding or removing skills. The existing update scripts are compatibility entrypoints.
 
-## Deliver a change
-
-Install the workflow and its companion skills with `bash scripts/install.sh deliver`
-or `.\install.ps1 deliver`. In a new session, use `$deliver <implementation task>` to
-implement, verify, open a Ready for review PR, and follow CI and review. Add
-`draft` or a narrower stopping point to the request when you want one.
-
 ## Documentation
 
 | Topic                                                                                         | Purpose                                                                          |

@@ -19,7 +19,6 @@ from youtube_transcript_api import (
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import collect_transcripts as batch
-import fetch_transcript as single
 
 
 def tracks(video_id):
@@ -134,7 +133,8 @@ sys.exit(batch.main())
     def test_invalid_inputs_and_empty_tracks(self):
         a, b = self.ids[:2]
         bad = ["https://youtube.com/@channel", f"https://other.test/watch?v={a}",
-               f"https://youtu.be/{a}1", "https://youtube.com/playlist?list=q"]
+               f"https://youtu.be/{a}1", f"https://youtube.com/watch?v={a}&v={a}",
+               "https://youtube.com/playlist?list=q"]
         blank = tracks(b)
         blank[0].fetch.return_value.snippets[0].text = " "
         blank[0].fetch.return_value.snippets[1].text = ""
@@ -144,10 +144,12 @@ sys.exit(batch.main())
         self.assertEqual([v["reason"] for v in result["videos"]], ["no_tracks", "empty_track"])
         self.assertFalse(list(self.root.glob("transcripts/*")))
 
-    def test_single_video_cli(self):
+    def test_skips_empty_track_without_relisting(self):
         video_id = self.ids[0]
-        with patch.object(sys, "argv", ["fetch_transcript.py", video_id, "--text-only", "--timestamps"]), \
-             patch("youtube_transcript_api.YouTubeTranscriptApi") as api, redirect_stdout(io.StringIO()) as out:
-            api.return_value.fetch.return_value = tracks(video_id)[0].fetch()
-            single.main()
-        self.assertEqual(out.getvalue(), "0:00 início\n1:02:03 fim\n")
+        empty = tracks(video_id)[0]
+        empty.fetch.return_value.snippets.clear()
+        self.api.list.side_effect = [[empty, *tracks(video_id)]]
+        report = self.cli("--output", str(self.root), video_id)
+        self.assertEqual(report["saved"], 1)
+        self.api.list.assert_called_once_with(video_id)
+        empty.fetch.assert_called_once_with()

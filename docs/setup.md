@@ -16,12 +16,12 @@ configured when detected on `PATH` and not skipped; PowerShell also recognizes
 existing agent configuration directories. Cursor is detected through `~/.cursor`. Claude explicit-only skills remain available through explicit invocation.
 Windows symlinks require Developer Mode or suitable privileges. Run as your normal user.
 
-The `taste` skill first discovers the native browser harness; its selection,
-isolation, and cleanup authority is [record.md, section 1](../skill/taste/references/record.md#1-browser).
-Use the [browser-use skill](../skill/browser-use/SKILL.md) as the companion fallback when needed.
-`/ui record <url>` saves a site under `skill/taste/catalog/`. That folder is git-ignored: recorded
+The `ui` skill's `record` job uses the harness's native browser tools; their selection,
+isolation, and cleanup authority is [record.md, section 1](../skill/ui/references/taste/record.md#1-browser).
+`/ui record <url>` saves a site under `skill/ui/catalog/`. That folder is git-ignored: recorded
 sites stay on this machine and are not in a release. Keep them in a Git checkout: a release install
-replaces its whole bundle on update, the catalog included.
+replaces its whole bundle on update, the catalog included. A checkout that recorded sites before the
+`taste` skill moved into `ui` keeps them in `skill/taste/catalog/`. Move that folder to `skill/ui/catalog/`.
 
 ## Commands
 
@@ -56,18 +56,20 @@ skills remain linked. Duplicate dependencies are installed once.
 
 ### Companion skills
 
-The source of truth is [`skill/dependencies.txt`](../skill/dependencies.txt).
+The source of truth is the `requires:` line in each skill's `SKILL.md` frontmatter.
 
-| Selected skill  | Direct companions                                    |
-| --------------- | ---------------------------------------------------- |
-| `babysit`       | `verify`, `commit-message`, `model-tiers`            |
-| `verify`        | `model-tiers`                                        |
-| `review-design` | `model-tiers`                                        |
-| `create-pr`     | `plan-format`, `commit-message`, `pr-body`, `verify` |
-| `pr-body`       | `commit-message`                                     |
-| `deliver`       | `review-design`, `create-pr`, `babysit`              |
-| `ui`            | `taste`, `browser-use`                               |
-| `taste`         | `browser-use`                                        |
+| Selected skill      | Direct companions                             |
+| ------------------- | --------------------------------------------- |
+| `deliver`           | `create-pr`, `babysit`, `verify`, `architect` |
+| `babysit`           | `verify`, `create-pr`, `blast-radius`         |
+| `create-pr`         | `verify`, `interrogate`, `technical-writing`  |
+| `technical-writing` | `unslop`                                      |
+| `architect`         | `arena`                                       |
+| `figure-it-out`     | `architect`                                   |
+| `interrogate`       | `in-your-own-words`                           |
+| `blast-radius`      | `unslop`, `arena`                             |
+| `teach`             | `how`, `why`, `unslop`                        |
+| `no-comments`       | `architect`, `why`                            |
 
 Companion installation includes transitive dependencies and conditional workflow
 steps such as commits.

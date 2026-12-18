@@ -29,7 +29,7 @@ Is the pointer currently down?
 ### Release phase rules
 
 - **Custom drags finish with a spring, seeded with the gesture's velocity.** The element should leave the finger at the speed it was moving. A fixed-duration ease here makes every fling land identically, which reads as fake.
-- **Dismiss on distance OR velocity.** Passing a distance threshold (~40–50% of travel) dismisses, but so does a fast flick over a short distance. In Motion, read both from `onDragEnd`'s `info.offset` and `info.velocity`. Distance-only thresholds make flicks feel ignored.
+- **Dismiss on projected position or velocity.** A short flick can carry enough momentum to dismiss. Use `recipes.md` → Gesture physics for `project` and `laws.md` → Gestures for the speed threshold. Motion supplies velocity in px/s.
 - **Bounce belongs only at the end of a drag.** A drag applies force — like throwing a ball at a wall — so a slight bounce on release feels physical. The same element closed by a button press gets **zero** bounce: no force was applied. Keep bounce at 0.1–0.3, and remember bounce scales inversely with element size (smaller elements need more bounce to read the same).
 - **Snap-back is fast.** If the gesture doesn't pass the threshold, return quickly with the spring — a slow snap-back feels like the UI is disagreeing with the user in slow motion.
 
@@ -60,8 +60,8 @@ const y = useMotionValue(0);
   dragElastic={0.2}
   dragMomentum={false}
   onDragEnd={(e, info) => {
-    if (info.offset.y > threshold || info.velocity.y > 500) dismiss();
-    else animate(y, 0, { type: "spring", duration: 0.5, bounce: 0.2, velocity: info.velocity.y });
+    if (y.get() + project(info.velocity.y) > drawerHeight / 2 || info.velocity.y / 1000 > 0.11) dismiss();
+    else animate(y, 0, { type: "spring", duration: 0.16, bounce: 0.2, velocity: info.velocity.y });
   }}
 />;
 ```
@@ -70,19 +70,9 @@ const y = useMotionValue(0);
 
 ## Sheets without springs: the iOS sheet curve
 
-Base UI's Drawer is unstyled, so its motion is yours to write. Use the curve Vaul uses to mimic the iOS sheet with pure CSS: `cubic-bezier(0.32, 0.72, 0, 1)` over **500ms**. The curve is extremely steep at the start — that's what lets a 500ms duration still feel snappy while landing with a spring-like gentle settle. Three rules for it:
+Use `recipes.md` → Drawer / sheet for the curve and timing of a CSS drawer, including a floating drawer. Keep the backdrop and content fades in the same timing family so the drawer feels like one object.
 
-- A **small floating drawer** (not touching the screen edge) should override to ~200ms — the 500ms iOS timing only reads right on a full-width edge-attached sheet:
-  ```css
-  .DrawerPopup {
-    transition: transform 0.2s cubic-bezier(0.165, 0.84, 0.44, 1);
-  }
-  .DrawerBackdrop {
-    transition: opacity 0.2s cubic-bezier(0.165, 0.84, 0.44, 1);
-  }
-  ```
-- **The component must feel like a single entity.** If the drawer opens in 200ms, its height changes and content crossfades must live in the same timing family — one slow sub-animation makes the whole thing feel broken.
-- **No transition while the finger is down.** The popup has `data-swiping` during a drag, so turn the transition off there (`.DrawerPopup[data-swiping] { transition: none; }`), or the drawer trails the finger.
+**No transition while the finger is down.** The popup has `data-swiping` during a drag, so turn the transition off there (`.DrawerPopup[data-swiping] { transition: none; }`), or the drawer trails the finger.
 
 Mark interactive children with `data-base-ui-swipe-ignore` so pressing a button inside the drawer doesn't start a drag. On a widget that scrolls along one axis, like a horizontal row of chips, set it to `x` so vertical drags still move the drawer. With Vaul, the attribute is `data-vaul-no-drag`.
 
@@ -92,7 +82,7 @@ Mark interactive children with `data-base-ui-swipe-ignore` so pressing a button 
 
 ## Hold gestures are asymmetric
 
-Hold-to-delete and similar press-and-hold interactions use **`linear`** during the hold — the animation visualizes time passing, and time passes linearly; any other curve lies about how long is left. On release before completion, snap back fast with `ease-out`. The deliberate phase is slow and honest; the cancel is instant. Symmetric timing here is a bug.
+Hold-to-delete and similar press-and-hold interactions use **`linear`** during the hold — the animation visualizes time passing, and time passes linearly; any other curve lies about how long is left. On release before completion, use the cancellation timing and curve in `recipes.md` → Hold to confirm. The deliberate phase is slow and honest; the cancel is instant. Symmetric timing here is a bug.
 
 ## Touch checklist
 
@@ -105,7 +95,7 @@ Run through this for every gesture you ship:
 
 ## Reduced motion
 
-Tracking is direct manipulation — the user is producing the motion — so it stays. What reduces: momentum flings, bounce, and any decorative motion around the gesture. On release under `prefers-reduced-motion`, settle with a short opacity/position change instead of a bouncy spring.
+Tracking is direct manipulation — the user is producing the motion — so it stays. What reduces: momentum flings, bounce, and any decorative motion around the gesture. On release under `prefers-reduced-motion`, snap to the final position and keep the opacity change.
 
 ## When it still feels wrong
 

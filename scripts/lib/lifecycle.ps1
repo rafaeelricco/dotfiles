@@ -274,14 +274,20 @@ function Get-DotfilesSkillNames {
     } | ForEach-Object { $_.Name } | Sort-Object -Unique)
 }
 
+# Each skill's space-separated `requires:` line from its SKILL.md frontmatter.
 function Get-DotfilesDependencies {
     param([Parameter(Mandatory)][string]$Root)
-    $manifest = Join-Path $Root 'skill/dependencies.txt'
     $result = @{}
-    if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) { return $result }
-    foreach ($line in [IO.File]::ReadAllLines($manifest)) {
-        $tokens = @($line -split '\s+' | Where-Object { $_ -and -not $_.StartsWith('#') })
-        if ($tokens.Count -gt 0) { $result[$tokens[0]] = @($tokens | Select-Object -Skip 1) }
+    foreach ($name in Get-DotfilesSkillNames $Root) {
+        $lines = [IO.File]::ReadAllLines((Join-Path $Root "skill/$name/SKILL.md"))
+        if ($lines.Count -eq 0 -or $lines[0].Trim() -ne '---') { continue }
+        foreach ($line in $lines | Select-Object -Skip 1) {
+            if ($line.Trim() -eq '---') { break }
+            if ($line -match '\Arequires:\s*(.*)\z') {
+                $result[$name] = @($Matches[1] -split '\s+' | Where-Object { $_ })
+                break
+            }
+        }
     }
     $result
 }

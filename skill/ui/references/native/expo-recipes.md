@@ -102,7 +102,7 @@ function rubberband(overshoot, dimension, constant = 0.55) {
 
 ## Press feedback
 
-Every pressable in the app. This passes the frequency gate only because it's near-imperceptible: 120ms and a 3% scale, inside the 100–150ms press budget — anything longer or larger belongs to rarer moments, per step 1 in `expo.md`. No gesture, no shared value — a CSS transition is the whole implementation.
+Apply the frequency gate in `expo.md` first. A CSS transition gives immediate press feedback and a gentler release, within `../motion/laws.md` → Timing.
 
 ```jsx
 import Animated from "react-native-reanimated";
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
     transitionDuration: "120ms",
     transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)",
   },
-  pressed: { transform: [{ scale: 0.97 }] },
+  pressed: { transform: [{ scale: 0.97 }], transitionDuration: "80ms" },
 });
 ```
 

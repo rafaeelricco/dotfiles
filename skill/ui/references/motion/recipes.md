@@ -266,13 +266,9 @@ For a destructive action that a plain click would make too easy to trigger by ac
   clip-path: inset(0 0 0 0);
   transition: clip-path 2s linear; /* press: slow, deliberate */
 }
-
-.button:active {
-  transform: scale(0.97);
-}
 ```
 
-The CSS only paints. `:active` can neither delay nor cancel activation, so the action must not hang off `click`. Use `<button type="button">`: a plain `<button>` inside a `<form>` submits, and its native activation would run the action after every released press, held or not. A timer commits the action, armed by the primary pointer, one at a time:
+Apply **Button press** to the control separately. The CSS only paints. `:active` can neither delay nor cancel activation, so the action must not hang off `click`. Use `<button type="button">`: a plain `<button>` inside a `<form>` submits, and its native activation would run the action after every released press, held or not. A timer commits the action, armed by the primary pointer, one at a time:
 
 ```js
 let timer = null;

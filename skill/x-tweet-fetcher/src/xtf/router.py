@@ -5,10 +5,8 @@ try each candidate backend in priority order, fall through on
 ``NotSupported`` / ``BackendUnavailable`` / transient upstream errors,
 and raise ``AllBackendsFailed`` (with per-backend causes) if none worked.
 
-Priority per capability:
-  timeline / replies / search   nitter -> browser
-  list / article                browser only
-  single tweet / user-info      fxtwitter only
+See the README for supported operations. A backend in the default chain
+can decline an operation, as the browser does for general search.
 """
 from __future__ import annotations
 

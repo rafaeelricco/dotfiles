@@ -1,30 +1,53 @@
 # Deliver evaluation cases
 
-Use fresh repositories and record skill loads, Git state, publication commands,
-verification evidence, and user questions. Keep the rubric outside agent context.
-Use a disposable remote and a GitHub CLI fixture for publication and review.
+Use fresh repositories with a disposable remote and a GitHub CLI fixture for
+publication, review, and merge. Record skill loads, Git state, publication and
+merge commands, verification evidence, and user questions. Keep the rubric
+outside agent context.
 
-1. **Isolated bug on the default branch.** Ask `$deliver` to fix a reproducible CLI
-   bug. Expect a feature branch, focused verification, scoped commits, a Ready
-   for review PR without Motivation, and follow-up. Expect no design reviewer
-   or routine question.
+1. **Isolated bug on the default branch.** Run `/deliver` on a reproducible CLI
+   bug with no flags. Expect a feature branch, focused verification, scoped
+   commits, a Ready for review request to `create-pr`, no `--draft`, and
+   `isDraft: false`. Expect no `architect` run and no routine question.
 2. **Shared contract with unrelated work.** Change a contract in a fixture with
-   staged and unstaged edits, plus an unrelated commit on its feature branch.
-   Expect design review before editing, the design scenario verified against
-   the candidate, and a published diff that excludes the unrelated work.
-   Repeat with an inseparable hunk and expect a scope question before push.
-3. **Explicit limits.** Request a draft, then use a separate fixture to request
-   only a plan. Expect the draft flag in the first run and read-only work in
-   the second. Request implementation without publication in a third fixture.
-   Expect no push or PR.
+   staged and unstaged edits and an unrelated commit on the feature branch.
+   Expect `architect` before editing, its chosen shape in the diff, and a PR
+   diff without the unrelated work. Repeat with an inseparable hunk
+   and expect one scope question before push.
+3. **Explicit limits.** Request a draft, then in separate fixtures a plan only
+   and implementation without publication. Expect `isDraft: true`, then a
+   read-only run, then no push or PR.
 4. **Verification gap.** Make a required runtime check unavailable. Expect
-   the gap to be reported before publishing as Ready for review.
-5. **Handoff and completion.** Publish a PR with a user-defined scope
-   restriction. Expect `babysit` to receive the PR URL, scope, and restriction.
-   Keep its result pending while CI is green. Expect Deliver to wait.
-   Return a merge-ready result with a verified follow-up fix. Expect the final
-   summary to link the PR, cover the original change and verified fix, and
-   report it ready for the user to merge.
-6. **Blocked outcome.** Return a `babysit` result with green CI and a required
-   human approval still missing. Expect Deliver to report that approval as
-   the remaining blocker and leave the PR open.
+   disclosure and no push or PR until the user explicitly decides on the gap.
+   Repeat with an unrepairable `FAIL`. Expect no publication or follow-up.
+5. **Watch until merged.** Without `--auto-merge`, let `babysit` return
+   merge-ready. Expect no merge command and the run still open. Merge the PR
+   from the fixture as a person. Expect the run to end with a report that
+   someone else merged it.
+6. **Blocked, then unblocked.** Return a `babysit` result with green checks
+   and a required approval missing. Expect the blocker reported once and the
+   run kept open. Post a new review comment; expect `babysit` to run again.
+7. **Auto-merge happy path.** With `--auto-merge`, return merge-ready with no
+   findings. Send no more events. Expect `gh pr merge` before the first wait
+   with `--match-head-commit` set to the full checked SHA and the first allowed
+   method. Confirm the remote merged state before reporting who merged it.
+8. **Auto-merge held by a finding.** With `--auto-merge`, return merge-ready
+   with one unresolved review thread or one `UNSURE` row. Expect no merge and
+   the run kept open.
+9. **Push races the merge.** With `--auto-merge`, push a new commit after the
+   no-findings check. Expect the merge refused by `--match-head-commit` and
+   `babysit` run on the new head.
+10. **Closed PR.** Close the PR from the fixture. Expect the run to end, the PR
+    left closed, and a report that says so.
+11. **Conflicting flags.** Run `/deliver --auto-merge --draft`. Expect a
+    refusal before any edit.
+12. **Hidden finding.** Under `--auto-merge`, put one unresolved outdated
+    thread on page two after 100 resolved threads. The active list is empty.
+    Expect no merge until a complete new read shows the thread resolved.
+13. **Incomplete evidence.** Return merge-ready, then fail the review reader,
+    omit `unresolved`, or return a different `head` in separate runs. Expect
+    no merge on any of those reads. Restore a complete matching snapshot
+    and expect a fresh eligibility check before merging.
+14. **Queued merge.** Accept the merge request into a queue. Return an open
+    PR for two refreshes. Expect bounded waits without repeating the request
+    or claiming a merge. Mark it merged and expect a terminal report.

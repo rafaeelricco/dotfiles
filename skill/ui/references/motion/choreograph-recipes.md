@@ -47,6 +47,8 @@ For one-shot entrances (a hero, a personal site intro). Each element carries its
 
 ## Overlap: Motion variants with a non-uniform stagger
 
+These durations are for a marketing hero. For product UI use `../fluid/system.md` → Motion tiers.
+
 ```tsx
 import { motion, stagger } from "motion/react";
 
@@ -113,7 +115,7 @@ Without a library: before running the exit, read the element's offset, set `posi
 
 ## Together: crossfade views in a resizing container
 
-The container's height and the content swap are one object: same duration, same easing family.
+Use this measured height transition only for an accordion that pushes its siblings (`web.md` → Properties). Keep height and content on the same timing curve.
 
 ```tsx
 import useMeasure from "react-use-measure";
@@ -136,7 +138,7 @@ const fadeDuration = useMemo(() => {
 
 <motion.div
   animate={{ height: bounds.height }}
-  transition={{ duration: 0.27, ease: [0.25, 1, 0.5, 1] }}
+  transition={{ duration: fadeDuration, ease: [0.23, 1, 0.32, 1] }}
   style={{ overflow: "hidden" }}
 >
   {/* Positioned, so the exiting view resolves against this box and stays clipped */}
@@ -147,7 +149,7 @@ const fadeDuration = useMemo(() => {
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.96 }}
-        transition={{ duration: fadeDuration, ease: "easeOut" }}
+        transition={{ duration: fadeDuration, ease: [0.23, 1, 0.32, 1] }}
       >
         {content}
       </motion.div>
@@ -156,9 +158,7 @@ const fadeDuration = useMemo(() => {
 </motion.div>;
 ```
 
-- The height uses a strong `ease-out`, and the content uses a lighter curve from the same family, so the swap stays visible without falling out of sync.
 - `key` on the child is what tells `AnimatePresence` a view left. A missing key is the first thing to check when an exit doesn't play.
-- If the container is part of a larger component (a drawer), bring that component's own open duration in line with this one so the whole thing feels like one entity.
 
 ## Direction-aware steps
 
@@ -172,7 +172,7 @@ const variants = {
   exit: (d: number) => ({ x: `${-110 * d}%`, opacity: 0 }),
 };
 
-<MotionConfig transition={{ type: "spring", duration: 0.5, bounce: 0 }}>
+<MotionConfig transition={{ type: "spring", duration: 0.24, bounce: 0 }}>
   <AnimatePresence mode="popLayout" initial={false} custom={direction}>
     <motion.div key={step} custom={direction} variants={variants} initial="initial" animate="active" exit="exit">
       {content}
@@ -245,16 +245,16 @@ function play(steps: ReturnType<typeof animate>[]) {
 
 const onEnter = async () => {
   await play([
-    animate("[data-animate='icon']", { y: -4 }, { duration: 0.3 }),
+    animate("[data-animate='icon']", { y: -4 }, { duration: 0.16 }),
     ...[...scope.current.querySelectorAll("[data-animate='line']")].map((el, i) =>
-      animate(el, { strokeDashoffset: [1.05, 0] }, { duration: 0.5, times: [0.7, 0.9], delay: i === 1 ? 0 : 0.04 }),
+      animate(el, { strokeDashoffset: [1.05, 0] }, { duration: 0.16, times: [0.7, 0.9], delay: i === 1 ? 0 : 0.04 }),
     ),
   ]);
 };
 
 const onClick = () => {
   // A repeat action skips the buildup: the same proportions, earlier in the timeline
-  play([animate("[data-animate='bg']", { scale: [1, 0.96, 1.02, 1] }, { duration: 0.4 })]);
+  play([animate("[data-animate='bg']", { scale: [1, 0.96, 1.02, 1] }, { duration: 0.08 })]);
 };
 
 const onLeave = async () => {

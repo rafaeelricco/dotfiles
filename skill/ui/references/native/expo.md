@@ -76,7 +76,7 @@ Reach for a shared value only when the value is continuous or interruptible. A p
 
 - **`transform` and `opacity` are free.** Everything else is a layout pass. `width`, `height`, `margin`, `padding`, `flex`, `top`, `left`, `gap` re-run Yoga on every frame for that node _and its siblings_.
 - **The one exception: an absolutely positioned element with no children** — a tab pill, a progress bar fill. It's out of flow, so nothing else re-lays-out, and animating `width` keeps the corner radius that `scaleX` would smear.
-- **Never `scale(0)`.** Start from `scale(0.9–0.97)` + `opacity: 0`. Nothing in the real world appears from nothing.
+- Start surfaces at the scale floor and opacity in `../motion/laws.md` → Physicality. A surface should appear to come from its source.
 - **`transform` is an array and order matters** — `[{ translateY }, { scale }]` scales after moving; reversed, the translate gets scaled too. Keep translate first unless you want the multiplication.
 - **Android shadows are `elevation`, and animating elevation re-renders the shadow every frame.** Animate opacity of a pre-shadowed layer instead.
 - **Never animate `BlurView` intensity.** On Android it re-renders the blur each frame. Crossfade the opacity of a static `BlurView` instead.
@@ -90,8 +90,8 @@ Reanimated's spring takes Apple's two designer parameters directly — use this 
 
 | Interaction                         | Config                                           |
 | ----------------------------------- | ------------------------------------------------ |
-| Default settle, no overshoot        | `{ duration: 400, dampingRatio: 1 }`             |
-| Reposition / snap back after a drag | `{ duration: 400, dampingRatio: 0.8, velocity }` |
+| Default settle, no overshoot        | `{ duration: 300, dampingRatio: 1 }`             |
+| Reposition / snap back after a drag | `{ duration: 300, dampingRatio: 0.8, velocity }` |
 | Sheet, drawer                       | `{ duration: 300, dampingRatio: 0.8, velocity }` |
 | Must not pass a hard edge           | add `overshootClamping: true`                    |
 
@@ -120,12 +120,12 @@ const EASE_SHEET = Easing.bezier(0.32, 0.72, 0, 1); // iOS sheet curve
 
 | Element                          | Duration                                 |
 | -------------------------------- | ---------------------------------------- |
-| Press feedback                   | 100–150ms                                |
+| Press feedback                   | `../motion/laws.md` → Timing             |
 | Toggle, chip, small state change | 150–200ms                                |
 | Sheet, modal, drawer             | spring, ~300ms perceived                 |
 | Screen transition                | the platform default — don't override it |
 
-Mobile UI animations stay under 300ms, same as web. The platform's own transitions are longer (iOS push is 350ms); match the platform for navigation, beat it everywhere else.
+Use the platform default for native navigation. For custom motion, follow `../motion/laws.md` → Timing.
 
 ### 6. Keep it off the JS thread
 
@@ -142,7 +142,7 @@ This is the mobile-specific craft, and it's where most React Native motion dies.
 Every hover affordance from the web has to be redesigned, not ported.
 
 - **Feedback on press-in, commit on press-out.** Waiting for the tap to complete before showing anything feels dead — this is the latency the user actually perceives.
-- **`scale: 0.97` in 100–150ms** on any pressable, `Pressable` + a CSS transition. `scale` takes the label and icons with it, which is what makes it read as physical.
+- Use `expo-recipes.md` → Press feedback where the frequency gate permits motion. `scale` takes the label and icons with it, which is what makes it read as physical.
 - **44×44pt minimum touch target** (48dp Android). If the visual is smaller, add `hitSlop` — don't grow the visual.
 - **`pressRetentionOffset`** so a finger drifting a few pixels doesn't cancel a press the user meant.
 - **Android ripple only in a Material-styled app.** In a custom-designed app, the same scale on both platforms is more coherent than a ripple on one.

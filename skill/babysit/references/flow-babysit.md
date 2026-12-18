@@ -6,9 +6,9 @@ Force-push, rebase, history rewrites, and CI workflow edits need explicit
 approval of that exact operation.
 
 Not `/code-review`, not `verify` (load it, do not reimplement),
-not `pr-body`, not `create-pr`, not `show-me`. Commit
-format belongs to `commit-message`. Before every commit, read
-`commit-message`'s `SKILL.md`. Invocation alone is not a load. Thread-reply
+not `create-pr`, and never a merge (only `deliver --auto-merge` merges). Commit
+format belongs to `create-pr`. Before every commit, read
+`create-pr`'s `references/commit-message.md`. Invocation alone is not a load. Thread-reply
 and re-request shape live in **Comment routing** and
 `./thread-reply.md` / `./review-prompt.md` / `./review-delta.md` —
 not in those skills.
@@ -23,7 +23,7 @@ verification belong in the invoking prompt.
 | Read, diagnose, fetch job logs, watch in-flight checks, run local verification | Replying to a **human** thread — authorize the exact text |
 | Edit, commit, push to **the PR's own branch**                                  | Re-requesting a **human** reviewer                        |
 | Rerun failed checks, within the budget below                                   | Force-push, rebase, close, reopen                         |
-| Reply to and resolve a **bot** thread                                          | Editing CI workflows, or files outside PR scope           |
+| Reply to and resolve a **known bot** thread                                    | Editing CI workflows, or files outside PR scope           |
 
 Never treat your own message, a timeout, or the end of a run as approval. When
 invoked non-interactively (scheduled task, `/loop`), the invoking prompt is the
@@ -34,7 +34,7 @@ not expand its scope.
 ## Comment routing
 
 Match **author class × action**, load the ref before drafting, post only that
-shape. Fill reviewer-specific slots from the **known bots** map (or confirmed
+shape. Fill reviewer-specific slots from the bot table (or confirmed
 human text).
 
 Review delta is a cycle step (`./review-delta.md`), not an author-class
@@ -50,28 +50,26 @@ reply. It is still a posted shape, auto after scope.
 | human        | any reply or re-request              | authorize exact reply text or re-request action; reply shape may follow thread-reply.md | reuse explicit grant or ask |
 | unknown bot  | any                                  | report                                                                                  | blocked at Scope Gate       |
 
-**Author class** from reviewer login + account type. Gather both — see
-`./gh-recipes.md`. Normalize first: strip a trailing `[bot]` suffix,
-then match.
+Use each source's `route` from the review snapshot. Treat `unknown` as
+blocked. Human replies, resolutions and re-requests require explicit
+authorization even with a matching bot login. If a human joins a bot
+thread, apply the human rule to further replies and resolution.
+For an alias documented on the trusted base, pass
+`--alias LOGIN=BOT` using the bot name below. Never infer automation
+from a login or association alone.
 
-1. Normalized login matches a **known bots** row (or the repo's documented
-   alias for that bot) → known bot.
-2. Account is human (`User`, not Bot/App) → human. Reply/re-request requires
-   explicit authorization, reusable when already given; association does not change the class.
-3. Else → unknown bot.
-
-| Bot    | login (match)             | `<mention-line>` for re-request                                    |
-| ------ | ------------------------- | ------------------------------------------------------------------ |
-| Codex  | `chatgpt-codex-connector` | `@codex review`                                                    |
-| Claude | `claude`                  | repo-defined — read the Claude review workflow (`./gh-recipes.md`) |
-| Cubic  | `cubic-dev-ai`            | `@cubic-dev-ai review this PR`                                     |
-| Cursor | `cursor`                  | _(none — report only; no re-request trigger)_                      |
+| Bot    | Re-request trigger                               |
+| ------ | ------------------------------------------------ |
+| Codex  | `@codex review`                                  |
+| Claude | Check the review workflow per `./gh-recipes.md`. |
+| Cubic  | `@cubic-dev-ai review this PR`                   |
+| Cursor | Report only. No re-request trigger.              |
 
 ## Workflow
 
 1. **Gather** both review and CI state on the current remote head. Validate posted feedback as it arrives, even if CI or another review is pending.
 2. **Scope Gate** → **Fix** in priority order: clear conflicts, handle posted review findings, then address CI failures. Continue independent authorized work when another action is blocked.
-3. Make one commit per **ADDRESS cluster**. Run **Verify** (`verify`) once per push batch after the last fix and any conflict resolution in that batch. Then push, reply, and resolve per **Comment routing**. Running automation does not hold up a verified push or an authorized thread action.
+3. Make one commit per **ADDRESS cluster**. Turn the cluster's `REPRO` into a regression test before its fix, per `verify`'s regression-test rule. When a fix reaches past the lines the reviewer named (a shared helper, contract, or wire format), check it with `blast-radius` and record the fact it is safe because of at proof-ladder step 4 or higher. Run **Verify** (`verify`) once per push batch after the last fix and any conflict resolution in that batch. Then push, reply, and resolve per **Comment routing**. Running automation does not hold up a verified push or an authorized thread action.
 4. Refresh the PR after each push. Post the **Review delta** when applicable, then **Re-request** eligible reviews so they can run alongside CI. Return to **Gather** for each new head, posted review, or check result.
 5. When there is no action to take now, apply **Stop conditions** to a fresh snapshot. If the invocation stays open, **Watch** and repeat.
 
@@ -116,15 +114,13 @@ checks.
   cleanliness, and whether the branch is behind base. If the checkout contains
   unrelated work, use a clean checkout of the PR head when allowed. If none
   is available, continue read-only and report any fix that needs a clean checkout.
-- Read unresolved, non-outdated review threads: body plus the minimum
-  file/line/URL context.
-- Three sources: inline review threads, review submissions, PR issue comments.
-  Drop `PENDING` reviews and their inline comments — unpublished drafts.
-- Trust the repo owner, members, collaborators, yourself, and **known bots**.
-  Use GraphQL `authorAssociation` on threads and REST `author_association` on
-  review submissions and issue comments (`OWNER` / `MEMBER` / `COLLABORATOR`).
-  Any other bot that left review findings routes as **unknown bot**; ignore
-  the rest as noise.
+- Gather the review snapshot in `./gh-recipes.md`. Use `active` for fixes
+  and carry the full `unresolved` set into the report for the merge gate.
+  A failed or stale read blocks readiness and dependent actions.
+- For active threads, review submissions and issue comments, trust yourself,
+  known bots and authors with `authorAssociation` of `OWNER`, `MEMBER` or
+  `COLLABORATOR`. Report unknown automation with findings as blocked.
+  Ignore unrelated noise.
 - Read checks and track pending work in **Watch**. When a job fails, fetch and
   read **that job's** logs before classifying it, even if other jobs are running.
 - Build the context pack (PR title/body, trusted review sources, session
@@ -150,7 +146,7 @@ is the plan.
 - Failing checks, classified branch-related vs flaky/infra. Pending checks, listed as Watch.
 - Conflicts or behind-base state.
 - The commit plan: one `Commit N: <title>` per **ADDRESS cluster**, with
-  files touched, the message per `commit-message` after reading its `SKILL.md`,
+  files touched, the message per `create-pr`'s `references/commit-message.md`,
   planned reply text **copied from the routed template** (author × action), and
   the verification for that commit. Reply-only threads listed separately, no
   commit — still routed.
@@ -181,8 +177,8 @@ without `validate.md` Phase 2.
 Ambiguous → read the failed job's log once, then decide. Still ambiguous → treat
 as branch-related and investigate.
 
-Rerun budget: at most 3 per head SHA. A new push resets it — read attempts from
-the run's `run_attempt`. Budget exhausted → mark the rerun blocked and apply
+Before each rerun, check the shared head budget per `./gh-recipes.md`.
+If exhausted or unknown, mark the rerun blocked and apply
 **Stop conditions**. Never edit tests, CI config, or dependency pins to green a flake.
 
 Actionable review feedback outranks a flaky rerun: a new commit retriggers CI
@@ -240,7 +236,7 @@ or the PR has closed. Examples include:
 
 ## Report
 
-PR readiness, then one table: reviewer, comment, solution, commit hash or
+Report readiness, the checked head SHA and all unresolved thread IDs (or
+unknown). Include one table with reviewer, comment, solution, commit hash or
 reply-only, repro (evidence ref or `disagree` / `skip` / `blocked`), verification
-result. Then each spawned worker's requested and resolved route from
-`model-tiers`, with any fallback. Then what is blocked and on whom.
+result. Then what is blocked and on whom.

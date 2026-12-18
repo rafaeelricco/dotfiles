@@ -12,16 +12,16 @@ Fetch tweets from X/Twitter without authentication.
 
 ## Feature Overview
 
-| Feature          | Command                            | Dependencies                 |
-| ---------------- | ---------------------------------- | ---------------------------- |
-| Single tweet     | `xtf --url <tweet_url>`            | None (zero deps)             |
-| Reply threads    | `xtf --url <tweet_url> --replies`  | Nitter or browser            |
-| User timeline    | `xtf --user <username> --limit 50` | Nitter or browser            |
-| Search           | `xtf --search "<query>"`           | Nitter                       |
-| User profile     | `xtf --user-info <username>`       | None (zero deps)             |
-| X List           | `xtf --list <list_url_or_id>`      | Browser (Camofox/Playwright) |
-| X Article        | `xtf --article <url_or_id>`        | Browser (Camofox/Playwright) |
-| Mentions monitor | `xtf --monitor @<username>`        | Nitter or browser            |
+| Feature          | Command                            | Dependencies               |
+| ---------------- | ---------------------------------- | -------------------------- |
+| Single tweet     | `xtf --url <tweet_url>`            | FxTwitter (stdlib)         |
+| Reply threads    | `xtf --url <tweet_url> --replies`  | Nitter via HTTP or browser |
+| User timeline    | `xtf --user <username> --limit 50` | Nitter via HTTP or browser |
+| Search           | `xtf --search "<query>"`           | Nitter via HTTP            |
+| User profile     | `xtf --user-info <username>`       | FxTwitter, then Nitter     |
+| X List           | `xtf --list <list_url_or_id>`      | Browser + Nitter           |
+| X Article        | `xtf --article <url_or_id>`        | Browser on X               |
+| Mentions monitor | `xtf --monitor @<username>`        | Nitter or browser search   |
 
 `xtf` is on PATH only after `pip install <skill-dir>`. Otherwise run
 `python3 <skill-dir>/scripts/fetch_tweet.py`, which takes the same flags and
@@ -53,7 +53,7 @@ xtf --search "openclaw" --limit 10
 xtf --url https://x.com/user/status/123 --replies
 ```
 
-Backend selection: `--backend auto` (default, Nitter first then browser), `--backend nitter`, `--backend browser`.
+For timelines and replies, `--backend auto` tries direct HTTP first. Use `--backend nitter` or `--backend browser` to select one route. The browser opens the first configured Nitter instance. General `--search` has no browser implementation.
 
 If the search route returns a challenge but a public mirror's profile loads, paginate the profile and `/<handle>/with_replies` using the rendered **Load more** links. Save each page before advancing and deduplicate across tabs by status ID. Stop after consecutive pages return no new IDs: a pinned post can recur under fresh cursors. Compare the union with the mirror's displayed count; report a mismatch as a coverage gap, not as proof of deleted posts or complete history. Check blank bodies for embedded X Articles.
 
@@ -67,24 +67,32 @@ xtf --list https://x.com/i/lists/1455045069516357634 --limit 30
 xtf --article https://x.com/i/article/2011779830157557760
 ```
 
-Note: full X Article text requires X login; without it you get title + public preview (`is_partial: true`).
+X can limit public Article text to a preview. Treat `is_partial: true` as a
+warning. The parser estimates completeness from text length.
 
-## Mentions Monitor (cron-friendly)
+## Mentions monitor
 
-```bash
-xtf --monitor @yourhandle
-# exit 0 = no new mentions, 1 = new mentions found
-# exit 2 = setup/backend error → stderr only, not CLI JSON (see Error Handling)
-# First run builds a baseline silently; later runs report only new URLs.
-```
+Run `xtf --monitor @yourhandle`. In auto mode the monitor uses Nitter when
+reachable and otherwise searches Google through the browser.
 
-## Error Handling for Agents
+## Error handling for agents
 
-Branch on **CLI JSON** from `xtf` / `python3 <skill-dir>/scripts/fetch_tweet.py` only (this skill is the agent surface).
+Read the exit status and stdout together in default JSON mode. Keep stderr
+separate because even successful requests can log progress.
 
-**Exception — `--monitor` setup/backend failure:** exit `2`, human message on stderr, **no** JSON envelope (no `error` / `error_code`). Branch on exit code + stderr for that path only. Baseline / new-mentions success still emit JSON when not `--text-only` (exit 0 / 1).
+| Mode    | Exit | Result                                                                                                   |
+| ------- | ---- | -------------------------------------------------------------------------------------------------------- |
+| Fetch   | 0    | Read the requested data from JSON.                                                                       |
+| Fetch   | 1    | Check the JSON failure fields below when present.                                                        |
+| Monitor | 0    | No alerts. The first run emits `is_baseline: true`, an empty `new_mentions` list and a notice on stderr. |
+| Monitor | 1    | Report only the URLs in a nonempty JSON `new_mentions` list.                                             |
+| Monitor | 2    | Check stderr for argument, setup or backend errors.                                                      |
 
-Keys on failure:
+If stdout is empty or contains help text, check usage and stderr before
+parsing. Missing or conflicting modes exit 1. Invalid options such as
+`--timeout 0` exit 2.
+
+### JSON fetch failure fields
 
 - `error` — human message
 - `error_code` — stable machine code (below)

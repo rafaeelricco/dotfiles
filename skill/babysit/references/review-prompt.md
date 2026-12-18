@@ -1,7 +1,7 @@
 # High-signal bot re-request
 
 Post with `gh pr comment`, once per bot reviewer in the re-request set.
-Fill `<mention-line>` from the known-bot map in `flow-babysit.md` only.
+Fill `<mention-line>` from the bot table in `flow-babysit.md` only.
 Human re-request is not this file — confirm the `--add-reviewer LOGIN`
 action only (`gh pr edit --add-reviewer`); no request body, no comment.
 

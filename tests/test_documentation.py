@@ -43,6 +43,22 @@ class Documentation(unittest.TestCase):
                         self.assertIsNone(removed.search(block))
                         self.assertNotIn("raw.githubusercontent.com/rafaeelricco/dotfiles/main/", block)
 
+    def test_named_skills_are_available_in_selective_installs(self):
+        skills = {path.parent.name: path for path in (ROOT / "skill").glob("*/SKILL.md")}
+        # Match explicit skill references in entry points, including conditional calls.
+        mention = re.compile(r"(`|\*\*)([a-z0-9-]+)\1\s+(?:principle\s+)?skill\b")
+        for name, path in skills.items():
+            _, header, body = path.read_text().split("---", 2)
+            requires = re.search(r"^requires:(.*)$", header, re.M)
+            direct = set(requires.group(1).split()) if requires else set()
+            for dep in direct:
+                with self.subTest(skill=name, companion=dep):
+                    self.assertIn(dep, skills, "Fix the missing companion in requires")
+            for dep in sorted({target for _, target in mention.findall(body)} - {name}):
+                with self.subTest(skill=name, reference=dep):
+                    self.assertIn(dep, skills, "Replace the missing skill with a local rule or an installed skill")
+                    self.assertIn(dep, direct, "Declare this companion in requires")
+
     def test_guides_describe_shared_contract(self):
         setup = (ROOT / "docs/setup.md").read_text()
         for name in ("DOTFILES_HOME", "install-state", "--dry-run", "-DryRun", "-SkipTerminal",
@@ -53,10 +69,12 @@ class Documentation(unittest.TestCase):
         readme = (ROOT / "README.md").read_text()
         self.assertIn("https://r1cco.com/skills/verify", readme)
         self.assertIn("docs/deployment.md", readme)
-        for row in (ROOT / "skill/dependencies.txt").read_text().splitlines():
-            if not row or row.startswith("#"):
+        for skill_md in (ROOT / "skill").glob("*/SKILL.md"):
+            frontmatter = skill_md.read_text(encoding="utf-8").split("\n---", 1)[0]
+            requires = re.search(r"^requires:(.*)$", frontmatter, re.M)
+            if not requires:
                 continue
-            for name in row.split():
+            for name in [skill_md.parent.name, *requires.group(1).split()]:
                 self.assertIn("`" + name + "`", setup)
 
 

@@ -14,12 +14,12 @@ Write down, before any markup:
 - What is sold, who buys it, the one main action (the transaction: Start a free trial, Book a
   room; a place with neither: Get directions), and the real material the brief gives (logo,
   screens, photographs, prices, address, hours).
-- **The taste:** ask `taste` for catalog sites whose `use_when` fits. Pick one or two and name
+- **The taste:** read `catalog/catalog.json` for sites whose `use_when` fits. Pick one or two and name
   what each gives (section rhythm, layout, tokens, motion). Read their `review.md`. Never take
   their words, logos, pictures or code. With a pick, its `design.json` is the project's tokens
-  (`taste` → `references/apply.md`), so `adopt` does not run. No fit: say so in one line and use
+  (`taste/apply.md`), so `adopt` does not run. No fit: say so in one line and use
   `fluid/system.md`.
-- **The plan:** one line per section: its type (from `taste`'s `references/classify.md`), its one
+- **The plan:** one line per section: its type (from `taste/classify.md`), its one
   idea, its picture, and 1 or 2 screens.
 
 ## 2. Copy
@@ -66,7 +66,7 @@ can be paused; under reduced motion everything rests and nothing stays hidden.
 
 ## 5. Check
 
-Shoot the page with `browser-use` at 1440x900 and 390x844, every screen, and read each against
+Shoot the page with the harness's native browser tools at 1440x900 and 390x844, every screen, and read each against
 sections 2–4; put the hero and one middle section beside the picked taste's
 `sections/*@1440.png` for rhythm and spacing. Look at the console for errors and failed files.
 Report what was checked, what was not, and every "client must supply" item.

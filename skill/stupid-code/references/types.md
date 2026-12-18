@@ -1,7 +1,8 @@
 # Types
 
 Examples are TypeScript and illustrative; the same shapes work in any language
-with tagged unions.
+with tagged unions. `Id<Tag>`, `Maybe`, `Result`, `POSIX` (an instant) and
+`Duration` stand for the project's own types.
 
 ## Rules
 
@@ -13,147 +14,128 @@ with tagged unions.
   with no function can't happen.
 - Give each function the narrowest type it needs, so the caller proves the
   precondition instead of the function checking it.
+- Preserve that proof through the call chain. Infer types from the schema or contract that owns the shape.
+  Keep unknown input unknown until decoded and preserve generic inputs through type parameters.
+  Never bypass a missing proof with an unchecked cast, a non-null assertion or TypeScript's `any`.
 - Signs a type is too loose (ask which states are real; don't rewrite on sight):
   - impossible combinations: flags or optional fields where only some
     combinations mean anything
   - impossible absence: a check or fallback for a value that is always there
-  - impossible values: a plain string or number where only some values are valid
+  - impossible values: a plain string or number where only some values are
+    valid, or whose unit lives in a comment
 
 ## Impossible combinations
 
-Before: a flag and an optional field must agree, so every reader re-checks.
+Keep the payment date on the paid variant so readers never reconcile a flag with an optional field.
 
 ```ts
-type Invoice = { id: InvoiceId; isPaid: boolean; paidAt?: Date };
-
-// billing.ts
-if (invoice.isPaid && !invoice.paidAt) throw new Error("paid without date");
-// receipts.ts
-if (!invoice.isPaid || !invoice.paidAt) return null;
-```
-
-After: each state carries its own data. There is nothing left to check.
-
-```ts
-type Invoice = { status: "open"; id: InvoiceId } | { status: "paid"; id: InvoiceId; paidAt: Date };
-```
-
-Before: flags next to a phase, each meaningful in only one phase.
-
-```ts
-let phase: "idle" | "recording" | "stopping" = "idle";
-let startedAt: number | undefined; // only while recording or stopping
-let stopRequested = false; // same as phase === "stopping"
-let flushing = false; // only while stopping
-```
-
-After: the data moves into the phase it belongs to.
-
-```ts
-type Recorder =
-  | { phase: "idle" }
-  | { phase: "recording"; startedAt: Instant }
-  | { phase: "stopping"; startedAt: Instant; flushing: boolean };
+type Invoice = { status: "open"; id: Id<"Invoice"> } | { status: "paid"; id: Id<"Invoice">; paidAt: POSIX };
 ```
 
 ## Transitions and narrowest input
 
-Before: any code can set `status`, so each function checks it first.
-
-```ts
-type Doc = { status: "draft" | "review" | "published"; reviewer?: UserId; publishedAt?: Instant };
-
-function publish(doc: Doc, now: Instant) {
-  if (doc.status !== "review") throw new Error("not in review");
-  if (!doc.reviewer) throw new Error("no reviewer");
-  doc.status = "published";
-  doc.publishedAt = now;
-}
-```
-
-After: each state is a type, and each move is a function between them.
+Accept only the source state and return the destination state, so callers prove the transition is legal.
 
 ```ts
 type Draft = { status: "draft"; body: Text };
-type InReview = { status: "review"; body: Text; reviewer: UserId };
-type Published = { status: "published"; body: Text; reviewer: UserId; publishedAt: Instant };
+type InReview = { status: "review"; body: Text; reviewer: Id<"User"> };
+type Published = {
+  status: "published";
+  body: Text;
+  reviewer: Id<"User">;
+  publishedAt: POSIX;
+};
 
-const submit = (doc: Draft, reviewer: UserId): InReview => ({ ...doc, status: "review", reviewer });
-const publish = (doc: InReview, now: Instant): Published => ({ ...doc, status: "published", publishedAt: now });
+const submit = (doc: Draft, reviewer: Id<"User">): InReview => ({
+  ...doc,
+  status: "review",
+  reviewer,
+});
+
+const publish = (doc: InReview, now: POSIX): Published => ({
+  ...doc,
+  status: "published",
+  publishedAt: now,
+});
 // publish(draft, now) does not compile, so both checks are gone
 ```
 
-Before: an unconfigured client still exposes `send`, so every caller must remember the flag.
+Keep the source state as the transition's input even when the result copies nothing from it: the parameter is the
+proof the transition is legal, so don't drop it to quiet an unused-parameter warning. Build the result from it where
+it has data to carry (`...doc`); where it has none, prefix the name with `_`, the convention linters skip.
 
-```ts
-type Mailer = { configured: boolean; send: (to: Email, body: Text) => Promise<void> };
-
-function sendWelcome(mailer: Mailer, to: Email) {
-  if (!mailer.configured) return;
-  return mailer.send(to, welcome);
-}
-```
-
-After: startup decides once. Code that sends asks for a mailer that can send.
+Build optional capabilities at startup. Consumers that send mail take a configured mailer.
 
 ```ts
 type Mailer = { send: (to: Email, body: Text) => Promise<void> };
-type Mail = { type: "on"; mailer: Mailer } | { type: "off" }; // built from config at startup
+type Mail = Maybe<Mailer>; // built from config at startup
 
 const sendWelcome = (mailer: Mailer, to: Email) => mailer.send(to, welcome);
 ```
 
 ## Impossible absence
 
-Before: "not tracked yet" is not a state, so every field gets a default.
+Represent a cache miss once so defaults cannot fabricate tracked fields.
 
 ```ts
-const entry = cache.get(id);
-const version = entry?.version ?? 0;
-const pending = entry?.pending ?? false;
-const readAt = entry?.readAt ?? NEVER;
-```
+type Entry = { type: "untracked" } | { type: "tracked"; version: Version; pending: boolean; readAt: POSIX };
 
-After: one lookup turns absence into a state; the rest reads real fields.
-
-```ts
-type Entry = { type: "untracked" } | { type: "tracked"; version: Version; pending: boolean; readAt: Instant };
-
-const entryOf = (id: DocId): Entry => cache.get(id) ?? { type: "untracked" };
+const entryOf = (id: Id<"Doc">): Entry => cache.get(id) ?? { type: "untracked" };
 ```
 
 ## Impossible values
 
-Before: three time units in one interface, and `-1` as "none".
+Normalize and validate an address on entry so signup and invites identify the same account.
+`Email.parse` runs once, where the address enters ([edge](edge.md)).
+Only it can make an `Email`, so code that takes one checks nothing.
 
 ```ts
-interface Clock {
-  now(): number; // ms since epoch
-  uptime(): number; // seconds
-  sleep(ms: number): Promise<void>;
+// email.ts
+export class Email {
+  readonly #value: string; // a look-alike `{ value }` is not an Email
+  private constructor(value: string) {
+    this.#value = value; // only parse makes one
+  }
+
+  static parse(raw: string): Result<{ type: "invalidEmail" }, Email> {
+    const value = raw.trim().toLowerCase();
+    return /^[^@\s]+@[^@\s]+$/.test(value) ? Success(new Email(value)) : Failure({ type: "invalidEmail" });
+  }
+
+  get value(): string {
+    return this.#value;
+  }
 }
-type Timezone = string;
-const versionOf = (s: Sync) => (s.type === "synced" ? s.version : -1);
+
+// signup.ts
+const signUp = (email: Email): Promise<Account> => accounts.create(email);
+// invite.ts
+const invite = (email: Email, team: Id<"Team">): Promise<Invite> => invites.create(email, team);
+// signUp("Ana@Acme.com") does not compile, so both checks are gone
 ```
 
-After: units and validity live in the type, and "none" is a state.
+Convert a typed duration at each API call. Redis expects seconds and the cookie API expects milliseconds.
 
 ```ts
-interface Clock {
-  now(): Instant;
-  uptime(): Duration;
-  sleep(length: Duration): Promise<void>;
-}
-type Timezone = Nominal<string, "Timezone">; // only parseTimezone makes one
-const versionOf = (s: Sync): Maybe<Version> => (s.type === "synced" ? Just(s.version) : Nothing());
+const SESSION_TTL = Duration.days(30);
+
+await redis.set(key, token, { EX: SESSION_TTL.asSeconds() });
+res.cookie("session", token, { maxAge: SESSION_TTL.asMilliseconds() });
+// { maxAge: SESSION_TTL } does not compile
 ```
 
 ## When the type is not yours
 
-Keep the guard and name the type that causes it:
+A library, the platform, or a read shared by every caller can type a value
+more loosely than your call site needs. If the value came over the wire, parse
+it at the edge into your own type instead ([edge](edge.md)). Otherwise keep one
+guard where the value enters, name the invariant that rules the case out, and
+fail loudly.
+
+A guest fallback would hide a broken session invariant. Name it where the read enters.
 
 ```ts
-// `Profile.avatar` is optional in the generated API type, but the server
-// always sends it. Remove this once the schema marks it required.
-const avatar = profile.avatar ?? defaultAvatar;
+// `users.get` returns `Maybe<User>` for any id, but a session is only issued
+// for a user that exists.
+const me = users.get(session.userId).expect("session user missing");
 ```

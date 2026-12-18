@@ -92,8 +92,9 @@ dotfiles_source_valid() {
   fi
   # Legacy local installs can point at copied source trees with no Git
   # metadata. Their paths become trusted only for conventional link targets.
-  [ -f "${root}/skill/dependencies.txt" ] || [ -f "${root}/skill/orchestrate/SKILL.md" ] || return 1
-  return 0
+  local skill
+  for skill in "${root}"/skill/*/SKILL.md; do [ -f "${skill}" ] && return 0; done
+  return 1
 }
 
 dotfiles_source_for_target() {

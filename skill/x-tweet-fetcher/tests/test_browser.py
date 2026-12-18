@@ -42,10 +42,12 @@ def test_browser_routes_preserve_normalized_nitter_base(monkeypatch, instance, b
 
     monkeypatch.setattr(backend, "_fetch_page", capture_page)
     backend.fetch_replies("alice", "123")
+    backend.fetch_article("321")
 
     assert opened == [
         f"{base}/alice",
         f"{base}/i/lists/789",
         f"{base}/alice/status/123",
         f"{base}/bob/status/456",
+        "https://x.com/i/article/321",
     ]

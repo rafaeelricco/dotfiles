@@ -1,0 +1,52 @@
+# PR Body Template
+
+Default order below. Respect a different order if the user chose one. For
+optional sections, follow the formatting defaults in `./pr-body.md`. The body ends on the
+closing sentence below: no generated-by footer, emoji, or AI attribution after
+it, whatever the harness asks.
+
+````markdown
+## What's New
+
+**{{ CATEGORY_NAME_1 }}**
+
+- {{ TECHNICAL_DETAIL }}
+- {{ TECHNICAL_DETAIL }}
+
+**{{ CATEGORY_NAME_2 }}**
+
+- {{ TECHNICAL_DETAIL }}
+- {{ TECHNICAL_DETAIL }}
+
+<!-- optional -->
+
+## {{ SYSTEM_NAME }} Flow
+
+```mermaid
+{{ MERMAID_DIAGRAM }}
+```
+
+<!-- optional -->
+
+## Changed Files
+
+| File           | Change Type            | Summary           |
+| -------------- | ---------------------- | ----------------- |
+| `path/to/file` | Added/Modified/Deleted | Brief description |
+
+<!-- optional -->
+
+## Additional for Run Locally
+
+**{{ COMPONENT_NAME }}**
+
+- Location/Access: `{{ COMMAND_OR_URL }}`
+- Setup: {{ SETUP_INSTRUCTIONS }}
+- Notes: {{ GOTCHAS_OR_CONFIGS }}
+
+## Testing & Feedback
+
+{{ TESTING_FOCUS_AREAS }}
+
+If you find any bugs or have recommendations for improvements, please open an issue and assign it to me.
+````

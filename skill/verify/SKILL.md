@@ -77,6 +77,14 @@ fails for the intended reason on the broken baseline. For changed validators
 or harnesses, check known valid and invalid cases. Keep deliberate faults in
 isolated copies. Preservation checks may correctly pass before and after.
 
+A caller fixing a bug with a cheap local test path writes the regression test
+before the fix and runs it to confirm it fails for the intended reason, then
+reruns it after the fix. Prefer no new test over a bad one: a test that mostly
+exercises mocks, encodes implementation details, depends on timing or unrelated
+global state, needs costly infrastructure for a small fix, or would be deleted
+right after proving the fix. Use the closest executable check instead and say
+why. Never change a test to match a wrong implementation.
+
 Run the affected regression checks and all repository-required checks. If a
 focused check covers an isolated change, use it instead of the full suite
 unless the repository requires the full suite. If shared code or configuration
@@ -91,8 +99,7 @@ an unexplained failure. Complete useful independent checks despite blockers.
 
 For a change that alters a shared contract or stateful failure and recovery, or
 when evidence leaves a material doubt across modules or runtimes, use one fresh
-verifier, a `challenger` routed through `model-tiers` when available, when
-delegation is available and permitted. Name the failure mode or coverage gap
+verifier when delegation is available and permitted. Name the failure mode or coverage gap
 the verifier should challenge.
 
 Start it with a clean context containing only the original requirements,

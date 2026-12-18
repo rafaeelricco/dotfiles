@@ -32,7 +32,6 @@ def make_source(root: Path, *, marker: str = "one") -> Path:
         "scripts/deploy_release.py": "must stay out of runtime\n",
         "scripts/hosting/dotfiles.nginx.conf": "must stay out of runtime\n",
         "scripts/windows/README.md": "build documentation excluded from runtime\n",
-        "skill/dependencies.txt": "",
         "skill/verify/SKILL.md": f"# Verify {marker}\n",
         "skill/verify/references/guide.md": "keep runtime references\n",
         "skill/ui/SKILL.md": "# UI\n",
@@ -142,7 +141,7 @@ class PackageReleaseTests(unittest.TestCase):
         self.assertRegex(result["version"], r"^[0-9a-f]{40}$")
         manifest = json.loads((Path(release_dir) / "MANIFEST.json").read_text())
         self.assertTrue({"orchestrate", "scope-and-plan"}.isdisjoint(manifest["skills"]))
-        self.assertIn("model-tiers", manifest["skills"])
+        self.assertIn("swarm", manifest["skills"])
         self.assertIn("skills/verify", manifest["launchers"])
         self.assertIn("skills/verify.ps1", manifest["launchers"])
 

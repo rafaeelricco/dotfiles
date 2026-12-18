@@ -51,7 +51,7 @@ costs more code and more risk than the one above.
 ```css
 @media (prefers-reduced-motion: reduce) {
   .el {
-    animation: fade 0.2s ease;
+    animation: fade 80ms ease;
   } /* swap the movement for a fade */
 }
 @media (hover: hover) and (pointer: fine) {
@@ -70,22 +70,22 @@ With framer-motion / motion, `<MotionConfig reducedMotion="user">` at the app ro
 
 ## Never
 
-| Never                                                                           | Do this                             |
-| ------------------------------------------------------------------------------- | ----------------------------------- |
-| `transition: all`                                                               | list each property                  |
-| `scale(0)`                                                                      | `laws.md` → Physicality             |
-| `ease-in` on anything the user triggered                                        | `laws.md` → Easing                  |
-| the stock `ease-out` keyword on deliberate motion                               | `--ease-out` (`../fluid/system.md`) |
-| animating a keyboard-opened surface or 100+/day actions                         | nothing (`laws.md` → Gate)          |
-| UI motion past 300ms without a named exception                                  | `laws.md` → Timing                  |
-| `transform-origin: center` on a popover opened from a trigger                   | origin at the trigger               |
-| keyframes on toasts or toggles                                                  | a transition                        |
-| layout-driven `top` / `left` / `margin` / `padding` / `width` / `height` motion | `transform` / `opacity`             |
-| Motion `x`/`y`/`scale` (< 14.2) or `layout` while the page is busy              | full `transform` string, or CSS     |
-| `:hover` with no media gate                                                     | hover + pointer query               |
-| no reduced-motion path                                                          | a gentler variant                   |
-| an occasional list or grid entering at once                                     | stagger (`laws.md` → Timing)        |
-| one duration for press and release, or for a hold and its release               | per `laws.md` → Timing              |
+| Never                                                              | Do this                             |
+| ------------------------------------------------------------------ | ----------------------------------- |
+| `transition: all`                                                  | list each property                  |
+| `scale(0)`                                                         | `laws.md` → Physicality             |
+| `ease-in` on anything the user triggered                           | `laws.md` → Easing                  |
+| the stock `ease-out` keyword on deliberate motion                  | `--ease-out` (`../fluid/system.md`) |
+| animating a keyboard-opened surface or 100+/day actions            | nothing (`laws.md` → Gate)          |
+| UI motion past 300ms without a named exception                     | `laws.md` → Timing                  |
+| `transform-origin: center` on a popover opened from a trigger      | origin at the trigger               |
+| keyframes on toasts or toggles                                     | a transition                        |
+| layout-driven motion outside the exceptions in Properties          | `transform` / `opacity`             |
+| Motion `x`/`y`/`scale` (< 14.2) or `layout` while the page is busy | full `transform` string, or CSS     |
+| `:hover` with no media gate                                        | hover + pointer query               |
+| no reduced-motion path                                             | a gentler variant                   |
+| an occasional list or grid entering at once                        | stagger (`laws.md` → Timing)        |
+| one duration for press and release, or for a hold and its release  | per `laws.md` → Timing              |
 
 ## Debugging
 

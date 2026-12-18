@@ -23,24 +23,7 @@ async function importContacts(file: File): Promise<Report> {
 
 ## Default swallows new states
 
-Before: `id` is any string, and `default` hides typos and new steps.
-
-```ts
-type Step = { id: string; title: string };
-
-function isDone(step: Step, ui: UiState): boolean {
-  switch (step.id) {
-    case "welcome":
-      return ui.seenWelcome;
-    case "connect":
-      return ui.connected;
-    default:
-      return false; // a new step is silently never done
-  }
-}
-```
-
-After: a closed set of ids. A missing case fails to compile.
+An open string plus a default silently accepts new steps. A closed lookup makes missing cases fail to compile.
 
 ```ts
 type StepId = "welcome" | "connect" | "invite";
@@ -52,32 +35,4 @@ const isDone: Record<StepId, (ui: UiState) => boolean> = {
 };
 ```
 
-With `switch`, end with `default: return step satisfies never`.
-
-## Nesting, reassignment, options nobody asked for
-
-Before:
-
-```ts
-function getShippingCost(order, opts = { express: false, fallback: 5 }) {
-  let cost;
-  if (order) {
-    if (order.country === "US") cost = 5;
-    else if (opts.express) cost = 30;
-    else cost = 15;
-  }
-  return cost ?? opts.fallback;
-}
-```
-
-After: the cases become a type, and the function becomes a lookup.
-
-```ts
-type Shipping = "domestic" | "international" | "express";
-
-const shippingCost: Record<Shipping, Money> = {
-  domestic: 5,
-  international: 15,
-  express: 30,
-};
-```
+With `switch`, end with `default: return step.id satisfies never`.

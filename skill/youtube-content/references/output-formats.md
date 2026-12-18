@@ -2,6 +2,8 @@
 
 ## Chapters
 
+Group by topic shifts and label each start time.
+
 ```
 00:00 Introduction
 02:15 Background and motivation
@@ -26,6 +28,8 @@ A review of prior work in the field, covering approaches A, B, and C.
 ```
 
 ## Thread (Twitter/X)
+
+Number each post and keep it under 280 characters.
 
 ```
 1/ Just watched an incredible talk on [topic]. Here are the key takeaways: 🧵
