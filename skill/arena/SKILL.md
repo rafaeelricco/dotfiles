@@ -1,6 +1,6 @@
 ---
 name: "arena"
-description: "Spawn N parallel candidates at the same task, pick a base, and graft the strongest parts of the others into it. Use for /arena, \"arena this\", or when one attempt at a non-trivial artifact or design would lock in the wrong shape."
+description: 'Spawn N parallel candidates at the same task, pick a base, and graft the strongest parts of the others into it. Use for /arena, "arena this", or when one attempt at a non-trivial artifact or design would lock in the wrong shape.'
 ---
 
 # Arena

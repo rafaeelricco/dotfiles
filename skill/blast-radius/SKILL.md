@@ -1,6 +1,6 @@
 ---
 name: "blast-radius"
-description: "Find what a change could break outside its diff before it ships, and prove the one fact it is safe because of by running real code. Owns the proof ladder other skills use to rate a safety or bug claim. Use for \"blast radius of X\", \"what could this break\", or a small diff you do not trust."
+description: 'Find what a change could break outside its diff before it ships, and prove the one fact it is safe because of by running real code. Owns the proof ladder other skills use to rate a safety or bug claim. Use for "blast radius of X", "what could this break", or a small diff you do not trust.'
 requires: unslop arena
 ---
 

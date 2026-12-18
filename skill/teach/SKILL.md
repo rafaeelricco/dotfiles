@@ -1,6 +1,6 @@
 ---
 name: "teach"
-description: "Explain a body of work or a topic plainly so the user understands it, and remembers it when they need to. Runs how and why on code and weaves the results into one account. Use for \"teach me this\", \"help me really understand X\", \"explain this change or subsystem\", or when the user wants to learn, study, or prepare for an exam or interview. Not for quick lookups, such as what a command or flag does."
+description: 'Explain a body of work or a topic plainly so the user understands it, and remembers it when they need to. Runs how and why on code and weaves the results into one account. Use for "teach me this", "help me really understand X", "explain this change or subsystem", or when the user wants to learn, study, or prepare for an exam or interview. Not for quick lookups, such as what a command or flag does.'
 requires: how why unslop
 ---
 

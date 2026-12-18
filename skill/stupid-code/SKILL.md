@@ -1,6 +1,6 @@
 ---
 name: "stupid-code"
-description: "Use for application code in any language, including architecture plans, implementation, debugging, refactoring, reviews and requests for simple, tiny or \"stupid\" code. Apply type-safe functional programming with pure functions and explicit effects. Parallelize substantial independent work. Includes frontend and backend guidance and conventions for `@lib` and `@ui`."
+description: 'Use for application code in any language, including architecture plans, implementation, debugging, refactoring, reviews and requests for simple, tiny or "stupid" code. Apply type-safe functional programming with pure functions and explicit effects. Parallelize substantial independent work. Includes frontend and backend guidance and conventions for `@lib` and `@ui`.'
 ---
 
 # Stupid code
