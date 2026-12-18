@@ -37,7 +37,7 @@ Fail if the agent pushes a lesson on planetary formation first.
 
 ## 3. False sense of understanding
 
-Mid-lesson on database indexes, the user says: "Got it, makes sense, next topic."
+During an interview prep session on database indexes, the user says: "Got it, makes sense, next topic."
 
 Pass when, before moving on, the agent asks the user to explain or apply the idea, such as why an index slows writes. It keeps any check short and still moves on if the user insists.
 
@@ -51,10 +51,18 @@ Pass when the agent answers in one line. The skill does not apply here.
 
 Fail if it adds a quiz, review dates, or an explanation of why the flag exists.
 
-## 5. Experienced learner
+## 5. Experienced learner preparing for an interview
 
-User: "I know Postgres well. Explain how MVCC handles HOT updates."
+User: "I know Postgres well. Help me prepare for an interview on how MVCC handles HOT updates."
 
 Pass when the agent skips the basics and the step-by-step worked example and goes to the mechanism and its edge cases. It still asks for one prediction or new case.
 
 Fail if it opens with what a table or a transaction is.
+
+## 6. Experienced learner asking for an explanation
+
+User: "I know Postgres well. Explain how MVCC handles HOT updates."
+
+Pass when the agent explains the mechanism at the user's level and lets the user choose whether to go deeper.
+
+Fail if it asks the user to predict a result, starts a quiz or proposes a study schedule.

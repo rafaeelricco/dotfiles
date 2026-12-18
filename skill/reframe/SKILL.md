@@ -17,15 +17,15 @@ three problems it could be, each with the one term that names it and the sign
 that would tell it apart from the others. Then teach the words for the most
 likely one and say why you picked it.
 
-1. Give 8 to 12 terms, ranked by how much each would change what gets built.
+1. Rank the terms that would change what gets built, most useful first.
    For each, give the word and its meaning in one plain sentence, the part of
    their description it names, one real project, paper, or system that uses it
    that way, with a link, and what it lets them ask an agent for.
-2. Pick 2 or 3 neighboring fields that solved the same shape of problem under
+2. Pick up to three neighboring fields that solved the same shape of problem under
    other names. For each, say what carries over, where the analogy breaks, and
    which terms come back.
 3. Name what they did not mention but should care about.
 4. Rewrite their description with the new words.
 
-Open every link and confirm it uses the term that way. Cut any citation you
-cannot confirm. No padding.
+Open each source and confirm it uses the term that way. Omit any term
+without a verified source, including from the rewrite.

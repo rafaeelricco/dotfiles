@@ -56,9 +56,11 @@ reconstruct it from transcripts alone.
 ## Output contract
 
 - **Capsule.** At most 5 bullets: what this work is and where it stands.
-- **Threads.** One line each, with exactly one status tag: `[merged #N]`,
-  `[open PR #N]`, `[in flight <branch>]`, `[verified, uncommitted]`,
-  `[reverted #N]`, or `[planned, not started]`.
+- **Threads.** Give each thread one line and one status tag. Use
+  `[merged #N]`, `[open PR #N]`, `[closed unmerged #N]`, `[in flight <branch>]`,
+  `[verified, uncommitted]`, `[reverted #N]` or `[planned, not started]`.
+  If the current state cannot be confirmed, use `[unconfirmed]` and name
+  the missing evidence. A closed PR needs a merge record to count as merged.
 - **Problems.** At most 5 recurring ones, including symptoms users keep
   reporting and fixes that shipped and were reverted, so the next attempt
   starts where the last one failed.

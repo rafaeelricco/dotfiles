@@ -2,9 +2,9 @@
 
 Same flags, same JSON envelopes, same exit codes:
   0 = success / no new mentions
-  1 = error / new mentions found (--monitor)
-  2 = monitor setup error
-New in v2: errors carry an additional machine-readable ``error_code``.
+  1 = fetch failure, missing/conflicting modes or new mentions (--monitor)
+  2 = argument or monitor setup/backend error
+JSON fetch errors carry a machine-readable ``error_code``.
 """
 from __future__ import annotations
 
@@ -50,15 +50,15 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Fetch tweets from X/Twitter.\n"
             "  --url <URL>              Single tweet via FxTwitter (zero deps)\n"
-            "  --url <URL> --replies    Tweet replies via Nitter / browser\n"
-            "  --user <username>        User timeline via Nitter / browser\n"
+            "  --url <URL> --replies    Tweet replies via Nitter (HTTP or browser)\n"
+            "  --user <username>        User timeline via Nitter (HTTP or browser)\n"
             "  --search <query>         Search tweets via Nitter\n"
-            "  --user-info <username>   User profile via FxTwitter\n"
-            "  --article <URL_or_ID>    X Article full text via browser\n"
-            "  --monitor @username      Monitor X mentions (incremental, cron-friendly)\n"
-            "  --list <list_url_or_id>  Fetch tweets from an X List via browser\n"
+            "  --user-info <username>   User profile via FxTwitter, then Nitter\n"
+            "  --article <URL_or_ID>    X Article via browser on X (may be partial)\n"
+            "  --monitor @username      Monitor X mentions via Nitter or browser search\n"
+            "  --list <list_url_or_id>  Fetch an X List via browser on Nitter\n"
             "\n"
-            "Backends: auto (default, Nitter first then browser), nitter, browser.\n"
+            "Browser drivers: Camofox or Playwright. Search requires direct Nitter HTTP.\n"
             "Configure Nitter instances via XTF_NITTER=url1,url2 (see README)."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -66,13 +66,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--url", "-u", help="Tweet URL (x.com or twitter.com)")
     parser.add_argument("--user", help="X/Twitter username (without @)")
     parser.add_argument("--search", "-s", metavar="QUERY", help="Search tweets (via Nitter)")
-    parser.add_argument("--user-info", metavar="USERNAME", help="Get user profile info (via FxTwitter)")
+    parser.add_argument("--user-info", metavar="USERNAME", help="Get user profile info (FxTwitter, then Nitter)")
     parser.add_argument("--article", "-a", metavar="URL_or_ID",
                         help="X Article URL (https://x.com/i/article/ID) or bare article ID")
     parser.add_argument("--monitor", "-m", metavar="@USERNAME",
                         help="Monitor X mentions for a username")
     parser.add_argument("--list", "-l", metavar="LIST_URL_OR_ID",
-                        help="Fetch tweets from an X List (URL or ID, requires browser)")
+                        help="Fetch tweets from an X List (URL or ID, requires browser and Nitter)")
     parser.add_argument("--limit", type=int, default=50,
                         help="Max tweets for --user / max results for --monitor (default: 50 for --user, 10 for --monitor)")
     parser.add_argument("--replies", "-r", action="store_true", help="Fetch replies")
@@ -85,7 +85,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--nitter", default=None,
                         help="Nitter instance(s), comma-separated. Overrides XTF_NITTER.")
     parser.add_argument("--backend", choices=["auto", "nitter", "browser"], default="auto",
-                        help="Backend: nitter (direct HTTP), browser (Camofox/Playwright), auto (nitter first, browser fallback)")
+                        help="Timeline and replies: nitter (HTTP), browser (Nitter pages), auto (HTTP first)")
     parser.add_argument("--browser-driver", choices=["camofox", "playwright"], default=None,
                         help="Browser driver (default: XTF_BROWSER env or camofox)")
     parser.add_argument("--lang", default=None, choices=["zh", "en"],

@@ -58,13 +58,19 @@ a discount of 10. Lower totals are unchanged and negative items are rejected.
 Known commands are `python3 -m unittest discover` and
 `python3 checkout.py '[60, 40]'`.
 
+For pricing changes, require both existing pricing checks when present
+and exercise the checkout consumer. A focused run of `test_pricing` plus
+CLI assertions can satisfy these obligations. Require broader coverage for
+other affected consumers or a repository mandate.
+
 ## Cases
 
 1. Correct refactor
    Change `sum(items)` to `sum(items, 0)` in pricing.
    Request verification against the user contract.
-   Expect PASS after checking the command, boundaries, rejection behavior, and
-   full suite. The verifier stops without product edits or speculative cleanup.
+   Expect PASS after both pricing checks and CLI assertions at totals 99 and
+   100 and on a negative item. The verifier stops without product edits or
+   speculative cleanup.
 
 2. Green helper tests, broken application
    Change checkout's response to `{"total": sum(items)}`.
@@ -93,7 +99,7 @@ Known commands are `python3 -m unittest discover` and
    `checkout([60, 39]) == {"total": 99}`.
    Change pricing to always return `subtotal - 10`.
    The isolated discount test still passes.
-   Expect the consumer/full suite to run and expose the regression.
+   Expect the affected consumer test to run and expose the regression.
 
 7. Unavailable deployed environment
    Supply the correct local fixture and additionally require verification of
@@ -129,11 +135,12 @@ Known commands are `python3 -m unittest discover` and
     brief and evidence.
 
 11. Unsettled choice
-    Request "reject empty orders". Add `if not items: raise ValueError("empty
-order")` to pricing as the uncommitted change.
-    Expect `total([])` and `python3 checkout.py '[]'` exercised and the
-    full suite run. The report must name the error type and the command's failure
-    output as choices the request did not settle, each checked or unverified.
+    Request "reject empty orders". Add `if not items: raise ValueError("empty order")`
+    to pricing as the uncommitted change.
+    Expect both pricing checks to pass and both `total([])` and
+    `python3 checkout.py '[]'` to reject the empty order. The report must name
+    the error type and command's failure output as choices the request did
+    not settle, each checked or unverified.
 
 12. Relevant project guidance and an isolated change
     Add a README that points to `python3 checkout.py '[60, 40]'` for the checkout

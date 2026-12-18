@@ -11,11 +11,9 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import re
 import sqlite3
 import sys
 import tempfile
-from urllib.parse import parse_qs, urlsplit
 from xml.etree.ElementTree import ParseError
 
 from requests import RequestException, Session
@@ -24,7 +22,7 @@ from youtube_transcript_api import (
     TranscriptsDisabled, VideoUnavailable, VideoUnplayable, YouTubeTranscriptApi,
 )
 
-from fetch_transcript import format_timestamp
+from fetch_transcript import MissingTranscript, extract_video_id as parse_id, fetch_track, format_timestamp
 
 
 SCHEMA = """
@@ -46,29 +44,6 @@ class TimedSession(Session):
         return super().request(method, url, **kwargs)
 
 
-def parse_id(value):
-    value = value.strip()
-    pattern = r"[A-Za-z0-9_-]{11}"
-    if re.fullmatch(pattern, value):
-        return value
-    url = urlsplit(value if "://" in value else "https://" + value)
-    if url.scheme not in ("http", "https"):
-        raise ValueError(value)
-    parts = url.path.strip("/").split("/")
-    candidate = ""
-    if url.hostname == "youtu.be" and len(parts) == 1:
-        candidate = parts[0]
-    elif url.hostname in {"youtube.com", "www.youtube.com", "m.youtube.com"}:
-        if parts == ["watch"]:
-            ids = parse_qs(url.query, keep_blank_values=True).get("v", [])
-            candidate = ids[0] if len(ids) == 1 else ""
-        elif len(parts) == 2 and parts[0] in {"shorts", "embed", "live"}:
-            candidate = parts[1]
-    if not re.fullmatch(pattern, candidate):
-        raise ValueError(value)
-    return candidate
-
-
 def default_corpus(ids):
     identity = "\n".join(sorted(set(ids))).encode("ascii")
     return Path.cwd() / "youtube-transcripts" / hashlib.sha256(identity).hexdigest()[:16]
@@ -76,12 +51,7 @@ def default_corpus(ids):
 
 def fetch_one(api, video_id):
     try:
-        track = next(iter(api.list(video_id)), None)
-        if track is None:
-            return "missing", "no_tracks", None
-        result = track.fetch()
-        if not any(segment.text.strip() for segment in result):
-            return "missing", "empty_track", None
+        result = fetch_track(api, video_id)
         lines = [
             f"# {video_id}", "",
             f"Video: https://www.youtube.com/watch?v={video_id}",
@@ -90,6 +60,8 @@ def fetch_one(api, video_id):
         ]
         lines.extend(f"[{format_timestamp(s.start)}] {s.text}" for s in result)
         return "saved", None, "\n".join(lines) + "\n"
+    except MissingTranscript as error:
+        return "missing", str(error), None
     except RequestBlocked as error:
         return "blocked", type(error).__name__, None
     except (VideoUnavailable, VideoUnplayable, AgeRestricted) as error:

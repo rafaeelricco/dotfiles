@@ -4,9 +4,12 @@ Keep surviving prose only if a blinded eval shows it changes results.
 
 ## Blinding
 
-- No `eval`, `test`, `judge`, `experiment`, `rubric`, `score`, `compare`,
-  `benchmark`, or `candidate` in any directory, file, or prompt a candidate sees.
-- The candidate prompt reads like an organic user request: the goal, not the meta.
+- Keep condition labels, grading materials, hidden probes and other runs
+  outside each candidate's workspace and prompt. Use neutral paths and
+  give all runs of a task the same ordinary user request.
+- Preserve normal project files and vocabulary, including test directories
+  and instructions that mention a judge. If a file reveals the task's answer
+  or grading criteria, withhold it from every condition and record the exclusion.
 - No chain-eliciting cues. Do not ask candidates which skills or files they
   applied. Grade from what they actually read and the shape of their output.
 - Candidates do not know other candidates exist.
@@ -26,9 +29,11 @@ Keep surviving prose only if a blinded eval shows it changes results.
    - **A**: the full current instructions and skills.
    - **B**: domain-only instructions.
    - **C**: minimal root instructions, with no skills and no extra docs.
-4. **Audit transcripts.** For every run, list the files the agent actually
-   opened, as distinct from files merely present in its context. Flag any read
-   across conditions: git history, sibling branches, or other runs.
+4. **Audit transcripts.** For every run, record the instructions and skills
+   supplied by the host separately from the files the agent actually opened.
+   Check both for leaks from other conditions, Git history or sibling runs.
+   Exclude contaminated runs and repeat them in isolation. If isolation is
+   unavailable, report the gap and leave the affected prose in place.
 5. **Grade blind.** Strip branch names, commit SHAs, and agent notes. Score
    with the probe tests first, then one fresh agent as judge for what the probes
    cannot decide.

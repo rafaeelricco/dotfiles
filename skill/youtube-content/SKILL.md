@@ -9,12 +9,6 @@ license: MIT (adapted from Hermes Agent, Copyright (c) 2025 Nous Research)
 
 # YouTube Content Tool
 
-## When to use
-
-Use when the user shares a YouTube URL or video link, asks to summarize a video, requests a transcript, or wants to extract and reformat content from any YouTube video. Transforms transcripts into structured content (chapters, summaries, threads, blog posts).
-
-Extract transcripts from YouTube videos and convert them into useful formats.
-
 ## Setup
 
 The helper declares its dependency inline (PEP 723), so `uv run` builds an
@@ -22,44 +16,38 @@ isolated environment on first use. Needs [uv](https://docs.astral.sh/uv/).
 Without uv, install the dependencies listed at the top of the selected script into a Python 3.10+ virtualenv and replace
 `uv run` with that environment's `python3` below.
 
-## Helper Script
+## Single-video workflow
 
-`<skill-dir>` is the directory containing this SKILL.md file. The script accepts any standard YouTube URL format, short links (youtu.be), shorts, embeds, live links, or a raw 11-character video ID.
+`<skill-dir>` contains this SKILL.md. Both helpers accept an 11-character video
+ID, a YouTube watch, shorts, embed or live URL, or a youtu.be link.
 
 ```bash
-# JSON output with metadata
-uv run <skill-dir>/scripts/fetch_transcript.py "https://youtube.com/watch?v=VIDEO_ID"
-
-# Plain text (good for piping into further processing)
-uv run <skill-dir>/scripts/fetch_transcript.py "URL" --text-only
-
-# With timestamps
-uv run <skill-dir>/scripts/fetch_transcript.py "URL" --timestamps
-
-# Specific language with fallback chain
-uv run <skill-dir>/scripts/fetch_transcript.py "URL" --language tr,en
+uv run "<skill-dir>/scripts/fetch_transcript.py" --timestamps -- "URL"
+uv run "<skill-dir>/scripts/fetch_transcript.py" --language tr,en --fallback --timestamps -- "URL"
+uv run "<skill-dir>/scripts/fetch_transcript.py" --text-only -- "URL"
 ```
 
-## Output Formats
+1. **Fetch** JSON with `--timestamps`. By default the helper prefers English,
+   then any nonempty track. Use `--language` for an ordered list of allowed
+   codes. Add `--fallback` only when other languages are acceptable.
+2. **Check** the exit status before transforming anything. On success, use
+   `language` to identify the actual track and note any fallback. Use
+   `timestamped_text` or `segments` for timing. Reserve `--text-only` for
+   pipelines that need no metadata.
+3. **Chunk** transcripts over about 50,000 characters into 40,000-character
+   chunks with 2,000 characters of overlap. Summarize each before merging.
+4. **Transform** into the requested format, defaulting to a summary. See
+   [output formats](references/output-formats.md) for examples and limits.
+5. **Verify** coherence, timestamps and coverage against the transcript.
 
-After fetching the transcript, format it based on what the user asks for:
+## Single-video errors
 
-- **Chapters**: Group by topic shifts, output timestamped chapter list
-- **Summary**: Concise 5-10 sentence overview of the entire video
-- **Chapter summaries**: Chapters with a short paragraph summary for each
-- **Thread**: Twitter/X thread format — numbered posts, each under 280 chars
-- **Blog post**: Full article with title, sections, and key takeaways
-- **Quotes**: Notable quotes with timestamps
-
-### Example — Chapters Output
-
-```
-00:00 Introduction — host opens with the problem statement
-03:45 Background — prior work and why existing solutions fall short
-12:20 Core method — walkthrough of the proposed approach
-24:10 Results — benchmark comparisons and key takeaways
-31:55 Q&A — audience questions on scalability and next steps
-```
+On failure, report the error from JSON or stderr. A provider block stops
+collection. Distinguish disabled subtitles, private or unavailable videos,
+no tracks, no matching language and empty tracks. For disabled transcripts,
+suggest checking subtitles on the video page. For a private or unavailable
+video, ask the user to verify the URL. Never treat an error as transcript
+text or retry the same request to change languages.
 
 ## Collect a supplied list of videos
 
@@ -68,10 +56,10 @@ duplicates. Use the user's output directory when given. Otherwise let the
 helper choose the corpus and report its absolute path.
 
 ```bash
-uv run <skill-dir>/scripts/collect_transcripts.py -- URL1 URL2 URL3
-uv run <skill-dir>/scripts/collect_transcripts.py --output CORPUS -- URL1 URL2
-uv run <skill-dir>/scripts/collect_transcripts.py --output CORPUS
-uv run <skill-dir>/scripts/collect_transcripts.py --output CORPUS --retry
+uv run "<skill-dir>/scripts/collect_transcripts.py" -- URL1 URL2 URL3
+uv run "<skill-dir>/scripts/collect_transcripts.py" --output CORPUS -- URL1 URL2
+uv run "<skill-dir>/scripts/collect_transcripts.py" --output CORPUS
+uv run "<skill-dir>/scripts/collect_transcripts.py" --output CORPUS --retry
 ```
 
 Use the third form to resume pending work. Use the fourth when the user asks
@@ -79,18 +67,3 @@ to try failed collection again. A provider block pauses the corpus until that
 explicit retry. Report saved/unique videos, each unresolved ID and reason,
 and any invalid inputs. Link the corpus. If a transformation was requested,
 use the saved transcripts and identify its coverage.
-
-## Single-video workflow
-
-1. **Fetch** the transcript with `uv run` and `--text-only --timestamps`.
-2. **Validate**: confirm the output is non-empty and in the expected language. If empty, retry without `--language` to get any available transcript. If still empty, tell the user the video likely has transcripts disabled.
-3. **Chunk if needed**: if the transcript exceeds ~50K characters, split into overlapping chunks (~40K with 2K overlap) and summarize each chunk before merging.
-4. **Transform** into the requested output format. If the user did not specify a format, default to a summary.
-5. **Verify**: re-read the transformed output to check for coherence, correct timestamps, and completeness before presenting.
-
-## Error Handling
-
-- **Transcript disabled**: tell the user; suggest they check if subtitles are available on the video page.
-- **Private/unavailable video**: relay the error and ask the user to verify the URL.
-- **No matching language**: retry without `--language` to fetch any available transcript, then note the actual language to the user.
-- **Dependency missing**: run the helper through `uv run`, or use the virtualenv fallback in Setup.

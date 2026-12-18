@@ -18,17 +18,17 @@ Every candidate gets the same prompt, so the prompt is the contract.
 1. State the artifact each candidate produces.
 2. Write the rubric: 3 to 6 concrete, gradeable criteria for success on this
    task. The picker uses it in Pick. Candidates see only the task.
-3. Spawn at least 3 fresh agents, varying their models when the harness
-   allows it. Spawn more for several design directions.
-4. Give each candidate its own output location: a git worktree where possible,
+3. Choose at least three candidates. Allow more for distinct design directions
+   and vary their models when the host supports it.
+4. Assign each candidate its own output location: a git worktree where possible,
    otherwise a temp directory.
 
 ## Fan out
 
-Spawn all candidates in one message, each with the task, the paths to the
-shared grounding, its own output path, and instructions to produce the artifact
-plus a short rationale naming the alternatives it considered and rejected. If a
-candidate produces no output, continue with N-1 and note the dropout.
+Spawn all candidates in one message. Give each fresh agent the task, paths to
+the shared inputs, its own output path and instructions to produce the artifact
+plus a short rationale naming the alternatives it considered and rejected.
+If a candidate produces no output, continue with N-1 and note the dropout.
 
 ## Judge
 

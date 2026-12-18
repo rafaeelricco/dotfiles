@@ -38,23 +38,22 @@ To run without installing, use `python3 scripts/fetch_tweet.py --url ...` from t
 
 ## Backends
 
-| Backend        | Deps                    | Speed | Covers                                |
-| -------------- | ----------------------- | ----- | ------------------------------------- |
-| fxtwitter      | None (stdlib)           | ⚡⚡  | Single tweets, user profiles          |
-| nitter         | A Nitter instance       | ⚡    | Timeline, search, replies, mentions   |
-| browser        | Camofox _or_ Playwright | 🐢    | Everything above + Lists + X Articles |
-| auto (default) | Best available          | ⚡→🐢 | Nitter first, browser fallback        |
+FxTwitter needs only the Python standard library. For timelines and replies,
+`auto` tries Nitter over HTTP first, then opens Nitter in the browser.
+The browser uses the first configured Nitter instance. For mentions,
+`auto` uses Nitter when reachable and otherwise searches Google via browser.
 
 ```bash
 xtf --user elonmusk                    # auto (default)
 xtf --user elonmusk --backend nitter   # direct HTTP only
-xtf --list 1455045069516357634         # lists always use the browser
+xtf --list 1455045069516357634         # opens the list on Nitter in a browser
 ```
 
 The browser driver defaults to Camofox (`localhost:9377`). To use Playwright:
 
 ```bash
 pip install ".[playwright]"            # from the clone
+playwright install chromium
 export XTF_BROWSER=playwright          # or: --browser-driver playwright
 ```
 
@@ -62,26 +61,32 @@ export XTF_BROWSER=playwright          # or: --browser-driver playwright
 
 ## Capabilities
 
-| Feature                                       | Flag              | Backend            |
-| --------------------------------------------- | ----------------- | ------------------ |
-| Single tweet (text, stats, media, quotes)     | `--url`           | fxtwitter          |
-| Reply comments (threaded)                     | `--url --replies` | nitter / browser   |
-| User timeline (paginated)                     | `--user`          | nitter / browser   |
-| Search                                        | `--search`        | nitter             |
-| User profile                                  | `--user-info`     | fxtwitter → nitter |
-| X List tweets                                 | `--list`          | browser            |
-| X Article full text                           | `--article`       | browser            |
-| Mentions monitor (incremental, cron-friendly) | `--monitor`       | nitter / browser   |
+| Feature                                       | Flag              | Backend                    |
+| --------------------------------------------- | ----------------- | -------------------------- |
+| Single tweet (text, stats, media, quotes)     | `--url`           | FxTwitter                  |
+| Reply comments (threaded)                     | `--url --replies` | Nitter via HTTP or browser |
+| User timeline (paginated)                     | `--user`          | Nitter via HTTP or browser |
+| Search                                        | `--search`        | Nitter via HTTP only       |
+| User profile                                  | `--user-info`     | FxTwitter → Nitter         |
+| X List tweets                                 | `--list`          | Browser + Nitter           |
+| X Article (may be a partial preview)          | `--article`       | Browser on X               |
+| Mentions monitor (incremental, cron-friendly) | `--monitor`       | Nitter or browser search   |
 
-Exit codes for cron jobs:
+In JSON mode, capture stdout separately from diagnostics on stderr.
 
-| Code | Meaning                     |
-| ---- | --------------------------- |
-| `0`  | Success / no new mentions.  |
-| `1`  | Error / new mentions found. |
-| `2`  | Monitor setup error.        |
+| Exit | Fetch          | Mentions monitor                                               |
+| ---- | -------------- | -------------------------------------------------------------- |
+| 0    | Success        | Baseline or no new mentions                                    |
+| 1    | Fetch failure  | New mentions when JSON contains a nonempty `new_mentions` list |
+| 2    | Argument error | Argument, setup or backend error                               |
 
-Every failure includes `error` with a human-readable message and an `error_code` that agents can branch on:
+The first successful monitor run caches existing URLs, prints a notice on
+stderr and returns JSON with `is_baseline: true` and no alerts. Monitor
+errors go to stderr. Missing or conflicting modes exit 1 with help or an
+error message. Check for these usage failures before decoding stdout.
+
+For fetch failures reported as JSON, `error` describes the problem and
+`error_code` identifies the cause.
 
 - `invalid_input`
 - `not_found`
@@ -133,7 +138,7 @@ Use environment variables to configure the tool. CLI flags override them:
 
 ## Self-hosted Nitter
 
-Use a self-hosted Nitter instance for timelines, search, and replies.
+Use a self-hosted Nitter instance for timelines, search, replies and lists.
 Public instances are unreliable and often go offline:
 
 ```bash
@@ -148,9 +153,7 @@ Configure multiple instances for automatic failover:
 export XTF_NITTER=http://127.0.0.1:8788,https://your-backup-instance.example
 ```
 
-If no instance is reachable, the request fails rather than returning an empty result.
-The response includes `error_code: "all_backends_failed"` and each backend's reason, such as `backend_unavailable`, under `error_causes`.
-The error tells you what to configure.
+Check that the browser can reach the first instance even when direct HTTP has a working backup.
 
 <a id="-project-structure"></a>
 
@@ -168,7 +171,7 @@ src/xtf/
 ├── monitor.py       # incremental mentions monitor
 └── cli.py           # the `xtf` command
 scripts/fetch_tweet.py   # v1-compatible entry point (thin shim)
-tests/fixtures/          # captured page structures — regression protection
+tests/                   # inline snapshots, mocked drivers and CLI checks
 ```
 
 <a id="-migrating-from-v1"></a>
@@ -188,13 +191,13 @@ The old version remains at the `v1-legacy` tag.
 ## Development
 
 ```bash
-pip install -e ".[dev]"
-pytest          # all parsers locked by fixture tests
+pip install -e ".[dev,playwright]"
+pytest
 ruff check src tests
 ```
 
-When Nitter or X change their page structure, capture a fresh snapshot in `tests/fixtures/`.
-The failing test identifies which parser and field broke.
+Keep regression examples inline with their tests. For example, add a minimal
+page snapshot to `tests/test_playwright_snapshots.py` and assert the parsed fields.
 
 <a id="-problem"></a>
 

@@ -15,13 +15,12 @@ requires: unslop
 Write so a tired engineer understands on the first read.
 
 - Cut every word that does no work.
-- Use the short, everyday word: "use", not "utilize".
 - When a rule makes a sentence worse, fix the sentence another way or leave it alone.
 - Write the real symbol, file, flag, or command name, not a synonym or a description of it.
 - Do not invent jargon. Use the words a developer would say out loud. Say what a named pattern means the first time.
 
-Apply the `unslop` skill to every text this skill touches. That skill owns the
-catalog of AI tells.
+Apply the `unslop` skill to all writing and reviews. It owns the rules for
+plain language, voice and consistent terminology.
 
 ## Vary the rhythm
 
@@ -43,7 +42,6 @@ PR descriptions and commit messages follow every layer except this one.
 ## Write sentences to the reader (Google developer style)
 
 - Talk to the reader as "you", in the present tense.
-- Say who does what. Passive is fine only when the actor is unknown or beside the point.
 - Write instructions as commands. Put the condition before the instruction and the common case first.
 - No buzzwords, no figurative language, no "please", and never "simply", "easy", or "quickly" in a procedure.
 - Do not pre-announce, and do not start consecutive sentences with the same phrase.
@@ -70,7 +68,6 @@ PR descriptions and commit messages follow every layer except this one.
 - Do not drop verbs, or the small words that show structure, such as "that".
 - Repeat the article in a series when it prevents a misread. Say which parts "and" or "or" joins.
 - Use periods, not semicolons or em dashes. No slashes, and no "(s)". Make text in parentheses a full grammatical unit.
-- Call each thing by one name, everywhere.
 - Skip idioms, colloquialisms, Latin abbreviations, and metaphors.
 
 ## Scope

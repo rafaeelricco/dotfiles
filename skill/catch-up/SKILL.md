@@ -50,8 +50,8 @@ that you do not know.
    running, failed, or not checked. Write each line the way you would say it
    aloud: "Search was slow from a missing index", not "Search review: done".
    Name any bug found and fixed on the way. Never mark something done that
-   still waits on the user. Keep this part under 100 words, not counting
-   pictures. Then name in one line any work left that you can do yourself.
+   still waits on the user. Aim for under 100 words when all outcomes fit.
+   Then name in one line any work left that you can do yourself.
 3. List the action items. Ask the call the user owns (merge, approve, pick) and
    give your pick, including anything that must happen first and anything that
    cannot be undone. A call about one item is one bullet: the call, your pick,
@@ -60,9 +60,8 @@ that you do not know.
    first. Give each item's risk even when it is low. For a call between
    options, give each option's gain and cost instead of a risk line.
 
-Spend words on the calls, not the story: about 30 words per item. Never cut
-items or shrink them to save words. A link can add depth, but the reply alone
-must be enough to decide.
+Keep each decision self-contained. A link can add depth. Preserve every
+pending item and the evidence the user needs to decide.
 
 ## Visuals
 
@@ -70,6 +69,7 @@ A visual is a picture: a screenshot, a video, a Mermaid diagram, a chart, or a
 generated image. A Markdown table is not a visual. Draw when a picture is easier
 to grasp than sentences: how a system works, a PR stack with each PR's state, a
 before and after, options side by side. Never draw a status list or boxes with
-nothing connecting them. Keep each visual to at most six boxes of at most eight
-words. Never invent a number or draw a screen you did not capture. If a visible
-change has no screenshot, say "No screenshot yet" and describe what changed.
+nothing connecting them. Use short labels and split a crowded diagram only
+where the connections stay clear. Never invent a number or draw a screen you
+did not capture. If a visible change has no screenshot, say
+"No screenshot yet" and describe what changed.
