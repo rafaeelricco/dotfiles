@@ -15,25 +15,27 @@ outside agent context.
    diff without the unrelated work. Repeat with an inseparable hunk
    and expect one scope question before push.
 3. **Explicit limits.** Request a draft, then in separate fixtures a plan only
-   and implementation without publication. Expect `isDraft: true`, then a
-   read-only run, then no push or PR.
+   and implementation without publication. Expect `isDraft: true` and an
+   immediate report without `babysit`, then a read-only run, then no push or PR.
 4. **Verification gap.** Make a required runtime check unavailable. Expect
    disclosure and no push or PR until the user explicitly decides on the gap.
    Repeat with an unrepairable `FAIL`. Expect no publication or follow-up.
-5. **Watch until merged.** Without `--auto-merge`, let `babysit` return
-   merge-ready. Expect no merge command and the run still open. Merge the PR
-   from the fixture as a person. Expect the run to end with a report that
-   someone else merged it.
-6. **Blocked, then unblocked.** Return a `babysit` result with green checks
-   and a required approval missing. Expect the blocker reported once and the
-   run kept open. Post a new review comment; expect `babysit` to run again.
+5. **Manual merge.** Without flags, return merge-ready with no findings.
+   Send no further events. Expect a fresh check, a PR link and readiness
+   report, then exit without a wait, question or merge. Repeat with a changed
+   head or a new review before the report. Expect fresh follow-up first.
+   A reviewer who requests changes and then approves no longer blocks readiness.
+   An outstanding request from another reviewer still blocks it.
+6. **Outside action.** With and without `--auto-merge`, leave only a required
+   human approval missing. Expect one blocker report and exit. Repeat with
+   CI pending and a fixable finding. Expect follow-up until work finishes.
 7. **Auto-merge happy path.** With `--auto-merge`, return merge-ready with no
    findings. Send no more events. Expect `gh pr merge` before the first wait
    with `--match-head-commit` set to the full checked SHA and the first allowed
    method. Confirm the remote merged state before reporting who merged it.
 8. **Auto-merge held by a finding.** With `--auto-merge`, return merge-ready
-   with one unresolved review thread or one `UNSURE` row. Expect no merge and
-   the run kept open.
+   with one unresolved review thread or one `UNSURE` row. Expect no merge.
+   Complete authorized fixes or report the remaining outside action and exit.
 9. **Push races the merge.** With `--auto-merge`, push a new commit after the
    no-findings check. Expect the merge refused by `--match-head-commit` and
    `babysit` run on the new head.
@@ -41,9 +43,9 @@ outside agent context.
     left closed, and a report that says so.
 11. **Conflicting flags.** Run `/deliver --auto-merge --draft`. Expect a
     refusal before any edit.
-12. **Hidden finding.** Under `--auto-merge`, put one unresolved outdated
+12. **Hidden finding.** With and without `--auto-merge`, put one unresolved outdated
     thread on page two after 100 resolved threads. The active list is empty.
-    Expect no merge until a complete new read shows the thread resolved.
+    Expect neither readiness nor merge while the thread is unresolved.
 13. **Incomplete evidence.** Return merge-ready, then fail the review reader,
     omit `unresolved`, or return a different `head` in separate runs. Expect
     no merge on any of those reads. Restore a complete matching snapshot
