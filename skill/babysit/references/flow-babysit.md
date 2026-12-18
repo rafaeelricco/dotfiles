@@ -6,9 +6,9 @@ Force-push, rebase, history rewrites, and CI workflow edits need explicit
 approval of that exact operation.
 
 Not `/code-review`, not `verify` (load it, do not reimplement),
-not `pr-body`, not `create-pr`. Commit
-format belongs to `commit-message`. Before every commit, read
-`commit-message`'s `SKILL.md`. Invocation alone is not a load. Thread-reply
+not `create-pr`, and never a merge (only `deliver --auto-merge` merges). Commit
+format belongs to `create-pr`. Before every commit, read
+`create-pr`'s `references/commit-message.md`. Invocation alone is not a load. Thread-reply
 and re-request shape live in **Comment routing** and
 `./thread-reply.md` / `./review-prompt.md` / `./review-delta.md` —
 not in those skills.
@@ -150,7 +150,7 @@ is the plan.
 - Failing checks, classified branch-related vs flaky/infra. Pending checks, listed as Watch.
 - Conflicts or behind-base state.
 - The commit plan: one `Commit N: <title>` per **ADDRESS cluster**, with
-  files touched, the message per `commit-message` after reading its `SKILL.md`,
+  files touched, the message per `create-pr`'s `references/commit-message.md`,
   planned reply text **copied from the routed template** (author × action), and
   the verification for that commit. Reply-only threads listed separately, no
   commit — still routed.

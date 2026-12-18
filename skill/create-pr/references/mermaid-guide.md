@@ -2,7 +2,7 @@
 
 A diagram earns its place on a multi-step flow, branching logic, a
 cross-boundary interaction, or an event chain — not on CRUD, formatting,
-single-file refactors, or docs. That judgement decides whether `pr-body` offers
+single-file refactors, or docs. That judgement decides whether the PR body offers
 the Architecture Flow option, not whether the section renders once chosen.
 
 ```mermaid

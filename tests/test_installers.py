@@ -17,8 +17,7 @@ import zipfile
 
 
 REPO = Path(__file__).resolve().parents[1]
-CREATE_PR = {"create-pr", "commit-message", "technical-writing", "unslop", "pr-body", "verify",
-             "interrogate", "in-your-own-words"}
+CREATE_PR = {"create-pr", "technical-writing", "unslop", "verify", "interrogate", "in-your-own-words"}
 PWSH = os.environ.get("DOTFILES_TEST_PWSH") or shutil.which("pwsh")
 BASH = "/bin/bash" if Path("/bin/bash").exists() else shutil.which("bash")
 
@@ -536,7 +535,7 @@ class BashInstallers(LifecycleCases, unittest.TestCase):
             self.skipTest("requires DOTFILES_TEST_RELEASE_DIR built artifact")
         from scripts import package_release
         base_url, first = self.serve_release()
-        set_requires(self.source / "skill/create-pr/SKILL.md", "inter[r]ogate commit-message")
+        set_requires(self.source / "skill/create-pr/SKILL.md", "inter[r]ogate verify")
         version = "f" * 40
         package_release.build_release(version, first.parent / version, source=self.source, use_git=False)
         (self.base / "interrogate").touch()

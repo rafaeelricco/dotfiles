@@ -60,10 +60,9 @@ The source of truth is the `requires:` line in each skill's `SKILL.md` frontmatt
 
 | Selected skill      | Direct companions                                    |
 | ------------------- | ---------------------------------------------------- |
-| `babysit`           | `verify`, `commit-message`, `blast-radius`           |
-| `create-pr`         | `commit-message`, `pr-body`, `verify`, `interrogate` |
-| `pr-body`           | `commit-message`                                     |
-| `commit-message`    | `technical-writing`                                  |
+| `deliver`           | `create-pr`, `babysit`, `verify`, `architect`        |
+| `babysit`           | `verify`, `create-pr`, `blast-radius`                |
+| `create-pr`         | `verify`, `interrogate`, `technical-writing`         |
 | `technical-writing` | `unslop`                                             |
 | `architect`         | `stupid-code`, `arena`, `interrogate`, `verify`      |
 | `interrogate`       | `in-your-own-words`                                  |

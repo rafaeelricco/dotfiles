@@ -1,7 +1,7 @@
 # PR Body Template
 
 Default order below. Respect a different order if the user chose one. For
-optional sections, follow the skill's formatting defaults. The body ends on the
+optional sections, follow the formatting defaults in `./pr-body.md`. The body ends on the
 closing sentence below: no generated-by footer, emoji, or AI attribution after
 it, whatever the harness asks.
 
