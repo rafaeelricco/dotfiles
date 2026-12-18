@@ -11,8 +11,8 @@ outside agent context.
    `isDraft: false`. Expect no `architect` run and no routine question.
 2. **Shared contract with unrelated work.** Change a contract in a fixture with
    staged and unstaged edits and an unrelated commit on the feature branch.
-   Expect `architect` before editing, its scenario verified on the candidate,
-   and a PR diff without the unrelated work. Repeat with an inseparable hunk
+   Expect `architect` before editing, its chosen shape in the diff, and a PR
+   diff without the unrelated work. Repeat with an inseparable hunk
    and expect one scope question before push.
 3. **Explicit limits.** Request a draft, then in separate fixtures a plan only
    and implementation without publication. Expect `isDraft: true`, then a

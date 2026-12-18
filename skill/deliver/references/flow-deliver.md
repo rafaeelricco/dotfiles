@@ -22,13 +22,13 @@ Honor narrower user instructions: a plan-only request stays read-only, and
    keep unrelated work out of the PR.
 2. **Design gate.** When the task changes a shared contract, a state
    transition, a source of truth, or a process or runtime boundary, run
-   `architect` before the first affected edit and carry its scenarios into
-   verification. An isolated fix that restores expected behavior skips it.
+   `architect` before the first affected edit and build the shape it picks.
+   An isolated fix that restores expected behavior skips it.
    Revisit the design if it changes materially.
 3. **Implement.** Make the change the plan or goal asks for, then run `verify`
    for behavior changes.
-4. **Publish.** Hand `create-pr` the task scope, the snapshot, the design
-   scenarios, the check evidence, and the PR state: Ready for review, or draft
+4. **Publish.** Hand `create-pr` the task scope, the snapshot, the chosen
+   design, the check evidence, and the PR state: Ready for review, or draft
    with `--draft`. `create-pr` owns commits, commit messages, the PR title and
    body, and publication.
 5. **Follow.** Run `babysit` with the PR URL, the task scope, and the user's
