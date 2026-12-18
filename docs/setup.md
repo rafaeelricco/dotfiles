@@ -86,7 +86,7 @@ steps such as commits.
 | `--skip-codex`  | `-SkipCodex`    | Skip Codex during installation.                  |
 | `--skip-grok`   | `-SkipGrok`     | Skip Grok during installation.                   |
 | `--skip-cursor` | `-SkipCursor`   | Skip Cursor during installation.                 |
-| `--skip-aside`  | `-SkipAside`    | Skip all Aside accounts during installation.    |
+| `--skip-aside`  | `-SkipAside`    | Skip all Aside accounts during installation.     |
 | `--skip-hermes` | `-SkipHermes`   | Skip Hermes during installation.                 |
 | —               | `-SkipTerminal` | Skip Windows profile, theme, and terminal setup. |
 
