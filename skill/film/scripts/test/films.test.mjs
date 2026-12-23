@@ -380,6 +380,22 @@ test("check holds a film against film.json: size, length, cuts, and hits that mi
     /click is heard \d+ ms after its cue/,
   );
 });
+test("check tells when film.json changed after the sound was made", async () => {
+  const f = await film("mixed", `export default () => ({ draw() {} })`, { width: 640, height: 360, duration: 6 }),
+    out = n => join(f.root, "out", n),
+    at = (file, s) => utimesSync(file, new Date(), new Date(Date.now() + s * 1000)),
+    says = async () => (await check(f.root)).findings.map(x => x.what).filter(w => /sound was made/.test(w));
+  mkdirSync(join(f.root, "out"));
+  await ffmpeg(["-i", clean, "-vn", out("sound.wav")]).done;
+  await ffmpeg(["-i", clean, "-an", "-c", "copy", out("picture.mp4")]).done;
+  await ffmpeg(["-i", clean, "-c", "copy", out("mixed.mp4")]).done;
+  at(out("sound.wav"), 10);
+  at(out("picture.mp4"), 30);
+  at(out("mixed.mp4"), 40);
+  assert.deepEqual(await says(), []);
+  at(join(f.root, "film.json"), 20);
+  assert.deepEqual(await says(), ["film.json was changed after the sound was made; run sound"]);
+});
 test("the size of a video is the size people see", async () => {
   const stored = join(TMP, "stored.mp4"),
     turned = join(TMP, "turned.mp4"),

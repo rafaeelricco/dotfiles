@@ -78,7 +78,12 @@ function shape(film, file, v, cues) {
     "picture was drawn",
     "render",
   );
-  tell(wav, [...["sound", "times.json"].map(P), ...named(sounds), join(kit, "sound")], "sound was made", "sound");
+  tell(
+    wav,
+    [...["sound", "film.json", "times.json"].map(P), ...named(sounds), join(kit, "sound")],
+    "sound was made",
+    "sound",
+  );
   if (final && Math.max(made, wav) > age(file))
     add("the picture or the sound was made again after it was joined; run join", false);
   if (
