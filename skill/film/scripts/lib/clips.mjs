@@ -3,7 +3,7 @@ import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises"
 import { join } from "node:path";
 import { ffmpeg, probe } from "./ffmpeg.mjs";
 
-/* Turns each clip named in film.json into numbered pictures, once per version of the file. from and to cut it; the rest of the film then counts from its new start. */
+/* Turns each clip named in film.json into numbered pictures, once per version of the file and height of the film. from and to cut it; the rest of the film then counts from its new start. */
 export async function clips(film) {
   const list = Object.entries(film.clips ?? {}).map(([name, c]) => [name, typeof c === "string" ? { file: c } : c]),
     done = {};
@@ -11,11 +11,11 @@ export async function clips(film) {
     const src = join(film.root, file);
     if (!existsSync(src)) throw new Error(`film.json names the clip ${file}, but it is not there`);
     const p = probe(src),
-      key = JSON.stringify([file, (await stat(src)).mtimeMs, from, to, fps]),
+      h = Math.min(p.height, film.height * 1.5),
+      key = JSON.stringify([file, (await stat(src)).mtimeMs, from, to, fps, h]),
       dir = join("out", "clips", name),
       out = join(film.root, dir),
-      mark = join(out, "made.json"),
-      h = Math.min(p.height, film.height * 1.5);
+      mark = join(out, "made.json");
     if ((await readFile(mark, "utf8").catch(() => "")) !== key) {
       await rm(out, { recursive: true, force: true });
       await mkdir(out, { recursive: true });

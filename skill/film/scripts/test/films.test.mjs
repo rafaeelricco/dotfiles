@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { check } from "../lib/check.mjs";
+import { clips } from "../lib/clips.mjs";
 import { ffmpeg, probe } from "../lib/ffmpeg.mjs";
 import { create, cues, deliver, sound, squeeze } from "../lib/make.mjs";
 import { project, withPages } from "../lib/page.mjs";
@@ -71,6 +72,18 @@ test("a frame of footage has every picture it needs the first time, and prints t
   );
   assert.ok(first === again, "a picture of the clip was missing in the first drawing");
   assert.equal(later, print);
+});
+test("footage is taken again from its file when the film becomes taller", async () => {
+  const root = join(TMP, "taller"),
+    size = async height => {
+      const { a } = await clips({ root, height, fps: 5, clips: { a: "raw.mp4" } }),
+        p = probe(join(root, a.dir, "00001.jpg"));
+      return [p.width, p.height, a.width, a.height];
+    };
+  mkdirSync(root);
+  await ffmpeg(["-f", "lavfi", "-i", "testsrc=s=320x480:r=5:d=1", "-pix_fmt", "yuv420p", join(root, "raw.mp4")]).done;
+  assert.deepEqual(await size(120), [120, 180, 120, 180]);
+  assert.deepEqual(await size(240), [240, 360, 240, 360]);
 });
 test("parts join without a gap or a double frame", async () => {
   /* Every frame shows its number as eight squares, black or white. */
