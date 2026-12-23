@@ -93,6 +93,7 @@ test("a title becomes a file name every system takes", () => {
   assert.equal(fileName("A: b/c?"), "A b c");
   assert.equal(fileName("con"), "con film");
   assert.equal(fileName("picture"), "picture film");
+  assert.equal(fileName("Cut"), "Cut film", "out/cut.mp4 is the edited recording");
   assert.equal(fileName("..."), "film");
 });
 test("the list holds every entry the kit really has", async () => {

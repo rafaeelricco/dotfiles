@@ -9,7 +9,7 @@ import { kitOf, SKILL, withPages } from "./page.mjs";
 
 /* A title as a file name that every system takes. */
 export const fileName = (title = "film") =>
-  (s => (/^(con|prn|aux|nul|com\d|lpt\d|picture|draft|)$/i.test(s) ? `${s} film`.trim() : s))(
+  (s => (/^(con|prn|aux|nul|com\d|lpt\d|picture|draft|cut|)$/i.test(s) ? `${s} film`.trim() : s))(
     String(title)
       .replace(/[<>:"/\\|?*\u0000-\u001f]+/g, " ")
       .replace(/\s+/g, " ")
