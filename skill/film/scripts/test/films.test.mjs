@@ -47,6 +47,31 @@ test("a frame drawn twice, and drawn after other frames, gives the same bytes", 
   assert.ok(a === b, "drawn twice");
   assert.ok(a === c, "drawn after others");
 });
+test("a frame of footage has every picture it needs the first time, and prints the same after other frames", async () => {
+  const f = await film(
+      "footage",
+      `import { clip } from 'kit/footage.js'\nexport default () => ({ draw(t, g) { g.box({ x: 0, y: 0, w: 320, h: 180, tex: clip('raw', t + globalThis.late / 60) }) } })`,
+      { duration: 2, clips: { raw: "raw.mp4" } },
+    ),
+    raw = join(f.root, "raw.mp4");
+  await ffmpeg(["-f", "lavfi", "-i", "color=c=white:s=320x180:r=60:d=2", "-pix_fmt", "yuv420p", raw]).done;
+  const [first, again, print, later] = await withPages(f, 1, {}, ([p]) =>
+    p.evaluate(async () => {
+      const shot = async t => {
+        await window.film.frame(t);
+        return document.getElementById("scene").toDataURL("image/png");
+      };
+      globalThis.late = 0.9;
+      const pair = [await shot(10 / 60), await shot(10 / 60)];
+      globalThis.late = 0;
+      const print = await window.film.print(60, 120, 60);
+      for (let i = 0; i < 30; i++) await shot(i / 60);
+      return [...pair, print, await window.film.print(60, 120, 60)];
+    }),
+  );
+  assert.ok(first === again, "a picture of the clip was missing in the first drawing");
+  assert.equal(later, print);
+});
 test("parts join without a gap or a double frame", async () => {
   /* Every frame shows its number as eight squares, black or white. */
   const f = await film(

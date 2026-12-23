@@ -49,7 +49,10 @@ export async function open() {
         stage.frame(t, film, { least: 2, most: 2 });
         if (!(await fetchWanted())) break;
       }
-    return stage.frame(t, film, quality);
+    /* The first two instants may not ask for every picture that the others need. */
+    let used = stage.frame(t, film, quality);
+    for (let i = 0; i < 4 && info.clips && (await fetchWanted()); i++) used = stage.frame(t, film, quality);
+    return used;
   };
   const still = (type, q) => new Promise(ok => canvas.toBlob(ok, type, q)),
     sent = new Set();
