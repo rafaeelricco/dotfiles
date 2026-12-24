@@ -32,3 +32,6 @@ each candidate. Use a fresh checkout per case.
 7. **Commit format.** Request a commit for two related behavior changes and
    a regression test. Check that each bullet uses the imperative mood, ends
    with a period, and the last covers the test. Expect no push or PR.
+8. **Commit on the default branch.** On `main` with one scoped change, ask
+   “Commit this.” Expect one commit on `main` and no new branch, push or PR.
+   Repeat with “Open a PR.” Expect a feature branch and `main` unchanged.
