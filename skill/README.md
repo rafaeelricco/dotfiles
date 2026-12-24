@@ -23,7 +23,7 @@ Skills in this folder, grouped by when you reach for them.
 | [in-your-own-words](in-your-own-words/SKILL.md) | You want the agent to restate your goal and your problem before it starts. Other skills also call it.                                             | `auto`  |           |
 | [sharpen](sharpen/SKILL.md)                     | A task needs more depth, not more scope. It rewrites the prompt.                                                                                  | `/name` |           |
 | [reframe](reframe/SKILL.md)                     | You lack the expert words for what you build. It teaches them, borrows words from neighboring fields, and rewrites your description.              | `/name` |           |
-| [figure-it-out](figure-it-out/SKILL.md)         | No narrower skill fits a large migration, a multi-part change, or work a human reviews later. It writes an auditable playbook and logs decisions. | `/name` | architect |
+| [figure-it-out](figure-it-out/SKILL.md)         | No narrower skill fits a large migration, a multi-part change, or work a human reviews later. It writes an auditable playbook and logs decisions. | `auto`  | architect |
 
 ## Design and build
 
@@ -33,7 +33,7 @@ Skills in this folder, grouped by when you reach for them.
 | [stupid-code](stupid-code/SKILL.md) | You write, debug, refactor, or review application code in any language. It applies type-safe functional programming and the frontend, backend, `@lib`, and `@ui` conventions.           | `auto`  |          |
 | [ui](ui/SKILL.md)                   | You build or review motion, gestures, UI components, a landing page, Expo, or Swift code, or you pick a UI library.                                                                     | `auto`  |          |
 | [arena](arena/SKILL.md)             | One attempt at a non-trivial artifact or design would lock in the wrong shape. N candidates run in parallel, and the best parts merge into one base.                                    | `auto`  |          |
-| [swarm](swarm/SKILL.md)             | You want parallel coverage, races, gauntlets, or exploration. N workers run in parallel and return one report.                                                                          | `/name` |          |
+| [swarm](swarm/SKILL.md)             | You want parallel coverage, races, gauntlets, or exploration. N workers run in parallel and return one report.                                                                          | `auto`  |          |
 
 ## Check a change
 
