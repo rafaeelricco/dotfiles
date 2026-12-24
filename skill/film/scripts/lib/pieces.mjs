@@ -33,6 +33,7 @@ async function draw(film, dir, { from, to, parts = 2, all = false, tell = () => 
     list = cutUp(Math.round(film.duration * fps), size),
     book = join(dir, "prints.json"),
     file = k => join(dir, `${String(k).padStart(4, "0")}.mp4`),
+    drawn = () => list.map((_, k) => existsSync(file(k)) && was[k]),
     t0 = Date.now();
   const kind = [film.width, film.height, fps, CRF].join(" "),
     old = await readFile(book, "utf8")
@@ -58,13 +59,15 @@ async function draw(film, dir, { from, to, parts = 2, all = false, tell = () => 
           );
         },
         used = [];
+      const have = drawn();
+      /* A range also looks at the drawn pieces outside it, or a picture could be joined from old and new ones. */
       await share(
-        list.map((_, k) => k).filter(k => !range || (list[k][0] < range[1] && list[k][1] > range[0])),
+        list.map((_, k) => k).filter(k => !range || have[k] || (list[k][0] < range[1] && list[k][1] > range[0])),
         async (p, k) => {
           now[k] = await p.ask("print", ...list[k], fps);
         },
       );
-      const todo = stale(list, { range, have: list.map((_, k) => existsSync(file(k)) && was[k]), was, now });
+      const todo = stale(list, { range, have, was, now });
       let n = 0;
       await share(todo, async (p, k) => {
         const e = encoder(
@@ -109,12 +112,13 @@ async function draw(film, dir, { from, to, parts = 2, all = false, tell = () => 
       };
     },
   );
-  if (list.some((_, k) => !was[k]))
+  const left = stale(list, { have: drawn(), was, now });
+  if (left.length)
     return {
       ...done,
       of: list.length,
       seconds: Math.round((Date.now() - t0) / 1000),
-      missing: list.filter((_, k) => !was[k]).length,
+      missing: left.length,
     };
   const out = join(film.root, "out", "picture.mp4"),
     names = join(dir, "list.txt");

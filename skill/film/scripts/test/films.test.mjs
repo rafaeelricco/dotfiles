@@ -149,6 +149,22 @@ test("only seconds that look different are drawn again, also when the shutter or
     [2, 0, 1, 2, 0],
   );
 });
+test("a range never joins old seconds with new ones", async () => {
+  const colour = c =>
+      film(
+        "range",
+        `export default () => ({ draw(t, g) { g.box({ x: 60 * t, y: 0, w: 200, h: 180, fill: '${c}' }) } })`,
+        { duration: 3 },
+      ),
+    range = { from: 1, to: 2 };
+  assert.ok((await pieces(await colour("#c00000"))).file);
+  assert.ok((await pieces(await colour("#c00000"), range)).file, "nothing changed, so the picture is whole");
+  const part = await pieces(await colour("#0000c0"), range);
+  assert.deepEqual([part.file, part.drawn, part.missing], [undefined, 1, 2]);
+  const whole = await pieces(await colour("#0000c0"));
+  assert.ok(whole.file);
+  assert.equal(whole.drawn, 2);
+});
 test("a film is drawn by one program at a time, and one that was stopped leaves nothing behind", async () => {
   const f = await film(
       "two",

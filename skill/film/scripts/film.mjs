@@ -77,10 +77,10 @@ const COMMANDS = {
       if (o.draft) say(r.file, `${r.frames} frames in ${r.seconds} s`);
       else
         say(
-          r.file ?? "no whole picture yet",
+          r.file ?? "out/picture.mp4 was not made",
           `drew ${r.drawn} of ${r.of} seconds in ${r.seconds} s`,
           r.drawn && `about ${r.samples} samples a frame`,
-          r.missing && `${r.missing} seconds are still missing`,
+          r.missing && `${r.missing} other seconds are missing or out of date; run render without a range`,
         );
       say(r.pace.text);
       for (const s of r.pace.slow) say(s);
