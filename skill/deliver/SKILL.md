@@ -1,6 +1,7 @@
 ---
 name: "deliver"
 description: "Implement a plan or goal, publish a PR with create-pr, and use babysit until ready for manual merge. --auto-merge merges a verified PR. --draft stops at publication. Use for /deliver."
+disable-model-invocation: true
 argument-hint: "[--auto-merge] [--draft] <plan or goal>"
 requires: create-pr babysit verify architect
 ---
