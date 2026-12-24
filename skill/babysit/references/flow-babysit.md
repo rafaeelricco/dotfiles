@@ -53,7 +53,11 @@ reply. It is still a posted shape, auto after scope.
 Use each source's `route` from the review snapshot. Treat `unknown` as
 blocked. Human replies, resolutions and re-requests require explicit
 authorization even with a matching bot login. If a human joins a bot
-thread, apply the human rule to further replies and resolution.
+thread, apply the human rule to further replies and resolution. A reply is
+babysit's own, not a human joining, when its author is the authenticated `gh`
+login and its body matches a `./thread-reply.md` template, including the older
+Disagree form that ends "Leaving open for a human call." Any other reply from
+that login counts as human.
 For an alias documented on the trusted base, pass
 `--alias LOGIN=BOT` using the bot name below. Never infer automation
 from a login or association alone.
@@ -114,10 +118,11 @@ checks.
   cleanliness, and whether the branch is behind base. If the checkout contains
   unrelated work, use a clean checkout of the PR head when allowed. If none
   is available, continue read-only and report any fix that needs a clean checkout.
-- Gather the review snapshot in `./gh-recipes.md`. Use `active` for fixes
-  and carry the full `unresolved` set into the report for the merge gate.
+- Gather the review snapshot in `./gh-recipes.md`. Work through the
+  full `unresolved` set, outdated threads included, and carry it into the
+  report for the merge gate.
   A failed or stale read blocks readiness and dependent actions.
-- For active threads, review submissions and issue comments, trust yourself,
+- For unresolved threads, review submissions and issue comments, trust yourself,
   known bots and authors with `authorAssociation` of `OWNER`, `MEMBER` or
   `COLLABORATOR`. Report unknown automation with findings as blocked.
   Ignore unrelated noise.
@@ -214,8 +219,10 @@ through Comment routing.
 ## Stop conditions
 
 Finish successfully only when a fresh snapshot shows the PR is open, ready for
-review, mergeable, and free of GitHub merge gates, with green required checks
-and at least one completed check on the current head. Require the results
+review, mergeable, and free of GitHub merge gates, with green required checks,
+at least one completed check on the current head, an empty `unresolved`
+array in the review snapshot, and no `UNSURE` or blocked rows. Outdated threads
+count. Require the results
 expected under **Watch** and finish actionable review and CI work, including
 authorized follow-up, before reporting merge-ready.
 
@@ -231,12 +238,14 @@ or the PR has closed. Examples include:
 - `gh` auth/permission failure, or the branch cannot be pushed
 - Verification fails in a way that needs a human call
 - Draft status, missing approval, requested changes, or unresolved `UNSURE` feedback
+- An unresolved thread that only a human can answer or resolve
 - Zero checks or a missing expected result after its start window
 - No available harness path to read or keep watching the PR
 
 ## Report
 
 Report readiness, the checked head SHA and all unresolved thread IDs (or
-unknown). Include one table with reviewer, comment, solution, commit hash or
+unknown). List each finding you disagreed with and its reason, so the user can
+overrule it. Include one table with reviewer, comment, solution, commit hash or
 reply-only, repro (evidence ref or `disagree` / `skip` / `blocked`), verification
 result. Then what is blocked and on whom.

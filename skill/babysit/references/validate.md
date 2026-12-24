@@ -8,7 +8,7 @@ unreproduced hypotheses are not ADDRESS.
 Pass every cluster agent the same pack:
 
 - PR title + body (stated intent / non-goals)
-- Trusted active threads + review submissions + issue comments
+- Trusted unresolved threads, outdated ones included, + review submissions + issue comments
   (bodies + min path/line/URL)
 - Touched paths / diff intent for this PR
 - Session constraints: user messages in this session about this PR
@@ -17,7 +17,7 @@ Pass every cluster agent the same pack:
 
 ## Phase 0 — Cluster
 
-Group trusted active threads, review submissions, and issue
+Group trusted unresolved threads, review submissions, and issue
 comments by shared concern before any spawn:
 
 - same symbol / invariant / failure mode, or

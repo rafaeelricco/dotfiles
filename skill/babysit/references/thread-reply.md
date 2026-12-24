@@ -8,6 +8,9 @@ comment, post the same template with `gh pr comment`. Resolve only when
 a thread id exists. The reply is the filled template — a commit hash or
 evidence plus one concrete sentence — and nothing else.
 
+When the last comment in a known bot's thread is already babysit's own Fixed,
+Disagree, Skip, or Already-fixed reply, resolve the thread without replying again.
+
 Replace `<hash>` with the 7-char commit that fixed it. Omit the Fixed line only
 when there is no commit (reply-only / already fixed on HEAD).
 
@@ -23,11 +26,12 @@ was about them.
 
 ## Disagree / wontfix
 
-Leave the thread open unless the user explicitly approved resolve-on-disagree.
+Resolve a known bot's thread after the reply, because the reply records the
+reason and an open thread blocks readiness. Leave a thread with a human in it
+open unless the user authorized resolving it.
 
 ```text
 Not applying. <reason with evidence — code path, prior commit, or product intent>.
-Leaving open for a human call.
 ```
 
 ## Skip / not a bug

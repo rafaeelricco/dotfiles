@@ -27,7 +27,8 @@ Fixed / Already-fixed / Disagree / Skip replies (`createdAt` > source):
 - **Fixed `<hash>`** — ADDRESS commit in the batch, or a Fixed /
   Already-fixed reply; omit `<hash>` when that reply had none
 - **Skipped** — SKIP / Skip reply; resolved
-- **Not applying** — SKIP / Disagree reply; leave open
+- **Not applying** — SKIP / Disagree reply; resolved, or left open when a
+  human is in the thread
 - **Unanswered** — no such reply (includes UNSURE)
 
 A later review that only restates an unanswered finding stays under
@@ -48,7 +49,7 @@ in parens; omit it when unknown.
 **<login> — <k> findings**
 - <problem>, so <action>; <how>, and <outcome> (`<hash>`).
 - <problem>, so we skipped; <reason>, and the thread is resolved (`<path>`).
-- <problem>, so we did not apply; <reason>, and the thread stays open (`<path>`).
+- <problem>, so we did not apply; <reason>, and the thread <is resolved | stays open> (`<path>`).
 - <problem>: <how it still fails>, so <outcome> (`<path>`).
 ```
 
