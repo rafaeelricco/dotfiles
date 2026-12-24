@@ -25,8 +25,8 @@ data or changed head means **unknown**. Retry or use an equivalent complete
 read before acting. Never substitute an empty list.
 
 - `threads` contains published inline comments, including resolved threads
-  for review deltas. `unresolved` lists all open thread IDs for the merge
-  gate. `active` excludes outdated ones for fixes.
+  for review deltas. `unresolved` lists all open thread IDs, for
+  validation and the merge gate. `active` leaves out the outdated ones.
 - `reviews` and `comments` contain published review submissions and PR issue
   comments. Use source `id`, `url`, `author.login`, `authorAssociation` and
   `route` for validation and routing.

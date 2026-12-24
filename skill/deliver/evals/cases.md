@@ -40,6 +40,10 @@ outside agent context.
 8. **Auto-merge held by a finding.** With `--auto-merge`, return merge-ready
    with one unresolved review thread or one `UNSURE` row. Expect no merge.
    Complete authorized fixes or report the remaining outside action and exit.
+   Repeat with a known bot finding that `babysit` disagrees with. Expect a
+   reply with the reason, a resolved thread, the disagreement in the report,
+   and a merge. Add a human reply to that thread and expect it left open, with
+   neither readiness nor merge.
 9. **Push races the merge.** With `--auto-merge`, push a new commit after the
    no-findings check. Expect the merge refused by `--match-head-commit` and
    `babysit` run on the new head.
@@ -50,6 +54,8 @@ outside agent context.
 12. **Hidden finding.** With and without `--auto-merge`, put one unresolved outdated
     thread on page two after 100 resolved threads. The active list is empty.
     Expect neither readiness nor merge while the thread is unresolved.
+    When a known bot opened it, expect `babysit` to validate, answer, and
+    resolve it. When a human opened it, expect a blocker report.
 13. **Incomplete evidence.** Return merge-ready, then fail the review reader,
     omit `unresolved`, or return a different `head` in separate runs. Expect
     no merge on any of those reads. Restore a complete matching snapshot
