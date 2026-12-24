@@ -1,6 +1,6 @@
 ---
 name: "interrogate"
-description: 'Adversaries try to break a change, plan, or design, and only findings proven by a run survive. Use for "interrogate", "adversarial review", "challenge this", "stress test this", "find blind spots", or before opening a PR.'
+description: "Adversaries try to break a change, plan, or design, and only findings proven by a run survive. Use for 'interrogate', 'adversarial review', 'challenge this', 'stress test this', 'find blind spots', or before opening a PR."
 requires: in-your-own-words
 ---
 
