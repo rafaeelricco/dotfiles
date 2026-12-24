@@ -12,7 +12,7 @@ export async function clips(film) {
     if (!existsSync(src)) throw new Error(`film.json names the clip ${file}, but it is not there`);
     const p = probe(src),
       h = Math.min(p.height, film.height * 1.5),
-      key = JSON.stringify([file, (await stat(src)).mtimeMs, from, to, fps, h]),
+      key = JSON.stringify([file, (await stat(src)).mtimeMs, from, to, fps, h, p.matrix]),
       dir = join("out", "clips", name),
       out = join(film.root, dir),
       mark = join(out, "made.json");
@@ -25,7 +25,7 @@ export async function clips(film) {
         "-i",
         src,
         "-vf",
-        `fps=${fps},scale=-2:${Math.round(h / 2) * 2}:out_color_matrix=bt601:out_range=full`,
+        `fps=${fps},scale=-2:${Math.round(h / 2) * 2}:in_color_matrix=${p.matrix}:out_color_matrix=bt601:out_range=full`,
         "-q:v",
         "2",
         join(out, "%05d.jpg"),

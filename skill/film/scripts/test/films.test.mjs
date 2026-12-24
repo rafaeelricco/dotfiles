@@ -85,6 +85,33 @@ test("footage is taken again from its file when the film becomes taller", async 
   assert.deepEqual(await size(120), [120, 180, 120, 180]);
   assert.deepEqual(await size(240), [240, 360, 240, 360]);
 });
+test("footage that does not name its colours keeps them", async () => {
+  const root = join(TMP, "unmarked"),
+    marked = join(root, "marked.mp4"),
+    raw = join(root, "raw.mp4"),
+    want = [32, 192, 64];
+  mkdirSync(root);
+  const tags = v => `h264_metadata=matrix_coefficients=${v}:colour_primaries=${v}:transfer_characteristics=${v}`;
+  await ffmpeg([
+    "-f",
+    "lavfi",
+    "-i",
+    "color=0x20c040:s=1280x720:r=5:d=1,format=rgb24",
+    "-vf",
+    "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+    "-c:v",
+    "libx264",
+    marked,
+  ]).done;
+  await ffmpeg(["-i", marked, "-c", "copy", "-bsf:v", tags(2), raw]).done;
+  assert.equal(probe(raw).matrix, "bt709");
+  const { a } = await clips({ root, height: 720, fps: 5, clips: { a: "raw.mp4" } });
+  for await (const b of pixels(join(root, a.dir, "00001.jpg"), "scale=1:1,format=rgb24", 3))
+    assert.ok(
+      [...b].every((v, i) => Math.abs(v - want[i]) < 5),
+      `${[...b]}, wanted ${want}`,
+    );
+});
 test("parts join without a gap or a double frame", async () => {
   /* Every frame shows its number as eight squares, black or white. */
   const f = await film(
