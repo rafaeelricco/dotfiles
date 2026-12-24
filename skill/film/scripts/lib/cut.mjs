@@ -5,6 +5,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { probe } from "./ffmpeg.mjs";
 
 const EDGE = 0.005; // seconds of fade at each end of a part, so that a seam does not click
 const CLOSE = 1e-6;
@@ -49,16 +50,22 @@ const stamp = t => {
 export const srt = words =>
   words.map((w, i) => `${i + 1}\n${stamp(w.start)} --> ${stamp(w.end)}\n${w.word}\n`).join("\n");
 
-/* Picture and sound go through the same list of parts, so they cannot drift apart. */
-export const graph = (parts, fps) =>
+/* Picture and sound go through the same list of parts, so they cannot drift apart. A recording without sound gives a picture alone. */
+export const graph = (parts, fps, sound = true) =>
   [
     `[0:v]fps=${fps},split=${parts.length}${parts.map((_, i) => `[p${i}]`).join("")}`,
-    `[0:a]aresample=48000:async=1:first_pts=0,asplit=${parts.length}${parts.map((_, i) => `[s${i}]`).join("")}`,
+    ...(sound ?
+      [`[0:a]aresample=48000:async=1:first_pts=0,asplit=${parts.length}${parts.map((_, i) => `[s${i}]`).join("")}`]
+    : []),
     ...parts.flatMap(({ from, to }, i) => [
       `[p${i}]trim=start_frame=${Math.round(from * fps)}:end_frame=${Math.round(to * fps)},setpts=PTS-STARTPTS[v${i}]`,
-      `[s${i}]atrim=${from}:${to},asetpts=PTS-STARTPTS,afade=t=in:d=${EDGE},afade=t=out:st=${to - from - EDGE}:d=${EDGE}[a${i}]`,
+      ...(sound ?
+        [
+          `[s${i}]atrim=${from}:${to},asetpts=PTS-STARTPTS,afade=t=in:d=${EDGE},afade=t=out:st=${to - from - EDGE}:d=${EDGE}[a${i}]`,
+        ]
+      : []),
     ]),
-    `${parts.map((_, i) => `[v${i}][a${i}]`).join("")}concat=n=${parts.length}:v=1:a=1[v][a]`,
+    `${parts.map((_, i) => `[v${i}]${sound ? `[a${i}]` : ""}`).join("")}concat=n=${parts.length}:v=1:a=${sound ? "1[v][a]" : "0[v]"}`,
   ].join(";");
 
 export function cut(dir) {
@@ -68,6 +75,7 @@ export function cut(dir) {
     src = resolve(dir, edit.file);
   if (!existsSync(src)) throw new Error(`edit.json names ${edit.file}, but it is not there`);
   const p = plan({ ...edit, fps }),
+    sound = Boolean(probe(src).audio),
     out = f => join(dir, "out", f);
   mkdirSync(join(dir, "out"), { recursive: true });
   const r = spawnSync(
@@ -79,21 +87,16 @@ export function cut(dir) {
       "-i",
       src,
       "-filter_complex",
-      graph(p.parts, fps),
+      graph(p.parts, fps, sound),
       "-map",
       "[v]",
-      "-map",
-      "[a]",
+      ...(sound ? ["-map", "[a]", "-c:a", "aac", "-b:a", "256k"] : []),
       "-c:v",
       "libx264",
       "-crf",
       "14",
       "-pix_fmt",
       "yuv420p",
-      "-c:a",
-      "aac",
-      "-b:a",
-      "256k",
       "-movflags",
       "+faststart",
       out("cut.mp4"),

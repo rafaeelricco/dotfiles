@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { cut, plan, srt } from "../lib/cut.mjs";
+import { probe } from "../lib/ffmpeg.mjs";
 
 const W = (word, start, end) => ({ word, start, end });
 
@@ -102,6 +103,31 @@ test("picture and sound stay together in a real file", () => {
       assert.ok(px[Math.round(t * 30)] > 200 && px[Math.round(t * 30) - 1] < 60, `flash at ${t}`);
       assert.ok(Math.abs(loud(t - 0.3, t + 0.3) - t) < 1 / 60, `beep at ${loud(t - 0.3, t + 0.3)}, wanted ${t}`);
     }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+test("a recording without sound is cut to a picture alone", () => {
+  const dir = mkdtempSync(join(tmpdir(), "cut-mute-"));
+  try {
+    const raw = join(dir, "raw.mp4"),
+      r = spawnSync("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=64x64:r=30:d=3", raw]);
+    assert.equal(r.status, 0, String(r.stderr));
+    writeFileSync(
+      join(dir, "edit.json"),
+      JSON.stringify({
+        file: "raw.mp4",
+        fps: 30,
+        keep: [
+          [0, 1],
+          [2, 3],
+        ],
+      }),
+    );
+    cut(dir);
+    const p = probe(join(dir, "out", "cut.mp4"));
+    assert.equal(p.frames, 60);
+    assert.equal(p.audio, null);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
