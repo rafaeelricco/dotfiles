@@ -87,6 +87,13 @@ Run the affected suite from the checkout:
 python3 -m unittest discover -s tests
 ```
 
+If a skill changes, also run the skill suites. The script installs their packages
+in a temporary virtual environment, so it needs network access and Python 3.10 or later:
+
+```bash
+bash tests/run_skill_tests.sh
+```
+
 The native workflow also sets `DOTFILES_TEST_RELEASE_DIR` to the built public
 artifact so lifecycle tests exercise those exact archive bytes. Local PowerShell
 checks can use `DOTFILES_TEST_PWSH` to select an isolated runtime. HTTP fixtures use

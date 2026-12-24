@@ -1,0 +1,5 @@
+# Packages the suites under skill/*/tests import.
+jsonschema==4.26.0
+playwright==1.66.1
+pytest==9.2.0
+youtube-transcript-api==1.2.6
