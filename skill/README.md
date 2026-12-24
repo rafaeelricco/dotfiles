@@ -46,11 +46,11 @@ Skills in this folder, grouped by when you reach for them.
 
 ## Ship a change
 
-| Skill                           | Use it when                                                                                                                                                                                                    | Starts  | Requires                               |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------- |
-| [create-pr](create-pr/SKILL.md) | You commit, write a commit message, PR title, or PR description, or want a PR opened from local changes. Titles use the imperative mood, with no `feat:` or `fix:` prefix and no Co-Authored-By or AI trailer. | `auto`  | verify, interrogate, technical-writing |
-| [babysit](babysit/SKILL.md)     | A PR is open. It resolves review comments, fixes CI and conflicts, and stops when the PR is merge-ready or needs outside action. It never merges.                                                              | `auto`  | verify, create-pr, blast-radius        |
-| [deliver](deliver/SKILL.md)     | You want a PR ready for manual merge. Use `--auto-merge` to merge after checks and reviews pass, or `--draft` to stop at publication.                                                                          | `/name` | create-pr, babysit, verify, architect  |
+| Skill                           | Use it when                                                                                                                                                                                                    | Starts  | Requires                                                            |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------- |
+| [create-pr](create-pr/SKILL.md) | You commit, write a commit message, PR title, or PR description, or want a PR opened from local changes. Titles use the imperative mood, with no `feat:` or `fix:` prefix and no Co-Authored-By or AI trailer. | `auto`  | verify, interrogate, technical-writing                              |
+| [babysit](babysit/SKILL.md)     | A PR is open. It resolves review comments, fixes CI and conflicts, and stops when the PR is merge-ready or needs outside action. It never merges.                                                              | `auto`  | verify, create-pr, blast-radius                                     |
+| [deliver](deliver/SKILL.md)     | You want a PR ready for manual merge. Use `--auto-merge` to merge after checks and reviews pass, or `--draft` to stop at publication.                                                                          | `/name` | create-pr, babysit, verify, architect, stupid-code, ui, no-comments |
 
 ## Write prose
 

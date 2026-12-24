@@ -23,8 +23,13 @@ Honor narrower user instructions: a plan-only request stays read-only, and
    `architect` before the first affected edit and build the shape it picks.
    An isolated fix that restores expected behavior skips it.
    Revisit the design if it changes materially.
-3. **Implement.** Make the change the plan or goal asks for, then run `verify`
-   for behavior changes.
+3. **Implement.** Make the change the plan or goal asks for. Load `stupid-code`
+   before writing application code and `ui` before writing motion or interface
+   code. The repository's own conventions win where they differ. When the diff
+   adds or changes code comments, read `no-comments/SKILL.md` and follow it on
+   the task's diff; reading works where the skill is explicit-only. Do not wait
+   for its approvals: keep the constraint comments and report its offers.
+   Then run `verify` for behavior changes.
 4. **Publish.** Hand `create-pr` the task scope, the snapshot, the chosen
    design, the check evidence, and the PR state: Ready for review, or draft
    with `--draft`. `create-pr` owns commits, commit messages, the PR title and
