@@ -8,7 +8,7 @@ Pick the narrowest mode the request names, and stop when it is done.
 | -------------------------------------------------- | ------- | ---------------------------------------------------------- |
 | "write a commit message", "format this commit"     | message | Draft per `./commit-message.md`. Run no git command.       |
 | "write a PR title"                                 | title   | Return only the title per `./commit-message.md`.           |
-| "commit this"                                      | commit  | Steps 1 and 3, no push.                                    |
+| "commit this"                                      | commit  | Steps 1 and 3 on the current branch, no push.              |
 | "write the PR body", "refresh the description"     | body    | Draft per `./pr-body.md` and deliver it as that file says. |
 | "open a PR", "ship this branch", a workflow caller | publish | Steps 1 to 4.                                              |
 | "just a plan"                                      | plan    | Read-only. Present the steps.                              |
@@ -27,8 +27,10 @@ for the requested scope. Apply the user's limits and harness permissions.
    base, staged, unstaged, and relevant untracked changes. For publication,
    check for an open PR on the branch. Use the caller's starting snapshot
    when available. Otherwise use the scope set by the conversation.
-   - Use the current feature branch when its whole PR diff matches the scope. On
-     the default branch, or with unrelated commits, prepare
+   - To commit only, stay on the current branch, including the default branch.
+     Create or switch branches only when asked.
+   - To publish, use the current feature branch when its whole PR diff matches the
+     scope. On the default branch, or with unrelated commits, prepare
      `rafaeelricco/<slug-from-change>` from the intended base with only the
      scoped changes. Honor an explicit target branch or base.
    - For an open PR, report its URL. Without authorization to update it, stop
@@ -69,7 +71,8 @@ for the requested scope. Apply the user's limits and harness permissions.
 - A failed push or PR creation: inspect the remote state before retrying, and
   reuse a push or PR that already landed for the same scope and head, so a
   retry never opens a duplicate.
-- Write-set: the PR's branch, its commits, and the PR itself.
+- Write-set: to publish, the PR's branch, its commits, and the PR itself. To
+  commit only, the current branch.
 
 ## Report
 
