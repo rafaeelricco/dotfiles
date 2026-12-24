@@ -64,6 +64,8 @@ jobs:
         env:
           DOTFILES_TEST_RELEASE_DIR: ${{ runner.temp }}/dotfiles-release
         run: python -m unittest discover -s tests
+      - name: Run the skill test suites
+        run: PYTHON=python bash tests/run_skill_tests.sh
 
   deploy:
     needs: [package, verify]
