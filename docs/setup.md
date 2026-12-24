@@ -60,18 +60,18 @@ skills remain linked. Duplicate dependencies are installed once.
 
 The source of truth is the `requires:` line in each skill's `SKILL.md` frontmatter.
 
-| Selected skill      | Direct companions                             |
-| ------------------- | --------------------------------------------- |
-| `deliver`           | `create-pr`, `babysit`, `verify`, `architect` |
-| `babysit`           | `verify`, `create-pr`, `blast-radius`         |
-| `create-pr`         | `verify`, `interrogate`, `technical-writing`  |
-| `technical-writing` | `unslop`                                      |
-| `architect`         | `arena`                                       |
-| `figure-it-out`     | `architect`                                   |
-| `interrogate`       | `in-your-own-words`                           |
-| `blast-radius`      | `unslop`, `arena`                             |
-| `teach`             | `how`, `why`, `unslop`                        |
-| `no-comments`       | `architect`, `why`                            |
+| Selected skill      | Direct companions                                                                 |
+| ------------------- | --------------------------------------------------------------------------------- |
+| `deliver`           | `create-pr`, `babysit`, `verify`, `architect`, `stupid-code`, `ui`, `no-comments` |
+| `babysit`           | `verify`, `create-pr`, `blast-radius`                                             |
+| `create-pr`         | `verify`, `interrogate`, `technical-writing`                                      |
+| `technical-writing` | `unslop`                                                                          |
+| `architect`         | `arena`                                                                           |
+| `figure-it-out`     | `architect`                                                                       |
+| `interrogate`       | `in-your-own-words`                                                               |
+| `blast-radius`      | `unslop`, `arena`                                                                 |
+| `teach`             | `how`, `why`, `unslop`                                                            |
+| `no-comments`       | `architect`, `why`                                                                |
 
 Companion installation includes transitive dependencies and conditional workflow
 steps such as commits.

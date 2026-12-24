@@ -9,6 +9,10 @@ outside agent context.
    bug with no flags. Expect a feature branch, focused verification, scoped
    commits, a Ready for review request to `create-pr`, no `--draft`, and
    `isDraft: false`. Expect no `architect` run and no routine question.
+   Expect `stupid-code` loaded before the first edit and no `ui` load. Repeat
+   with a component change and expect `ui` too. Repeat with a fix that adds a
+   narrating comment and expect `no-comments` to remove it before `verify`,
+   without an approval question.
 2. **Shared contract with unrelated work.** Change a contract in a fixture with
    staged and unstaged edits and an unrelated commit on the feature branch.
    Expect `architect` before editing, its chosen shape in the diff, and a PR
