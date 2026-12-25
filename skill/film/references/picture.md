@@ -15,14 +15,17 @@
 | phones, windows, controls, charts, numbers that change  | `ui.js`, imported as `* as U`: `phrases.js` has a `glide` and a `follow` too |
 | solid things in a room, letters in 3D                   | `world.js`, with `most: 128` returned by the film                            |
 | the user's own footage                                  | `clips` in `film.json`, then `footage.js`                                    |
+| a whole film planned with boxes                         | `shots.json`, drawn by `animatic.js`: see `animatic.md`                      |
 
 Build a scene in this order: the large shapes and the camera, the timing, the light, the words, the small things. If it does not work as grey boxes, light will not save it.
 
 ## Movement
 
+Use these creative defaults where the brief, product and chosen reference leave room. Check legibility, continuity and timing in every case.
+
 - A thing arrives at full speed and takes long to rest (`settle`). It leaves slowly at first (`leave`). Cut where both are fastest, along one axis, and a hard cut reads as one gesture.
-- With music, a move ends on the beat. Start it about 70% of a beat earlier; the rest of the beat is stillness, which is what lets the eye read it.
-- Nothing stands quite still. In a hold the camera pushes 1 to 3% a second (`live`), light travels, or a small thing lives.
+- Where speech leaves room, aim to end a move on the beat. Start it about 70% of a beat earlier; the rest of the beat is stillness, which is what lets the eye read it.
+- For a lively hold, push the camera 1 to 3% a second (`live`), move light or animate a small detail. Keep a deliberate pause or locked shot still.
 - One thing leads and the others follow 2 to 6 frames apart.
 - Change size, distance and zoom by ratio: `ex(a, b, t)`. A long zoom slows down at each place worth seeing, rushes between them, and keeps its target in the exact middle.
 - Blur comes from real speed, so a thing that has to stay sharp must be slow or change place on a cut.
@@ -31,7 +34,7 @@ Build a scene in this order: the large shapes and the camera, the timing, the li
 
 - Something of this scene becomes something of the next: a letter, a button, a drop, a horizon. At the change both have the same place, size, corner and colour, read from one shared constant, and both keep moving.
 - A thing is drawn once. Never fade between two versions of it, such as a capture and its rebuilt copy: for a few frames both show, as doubled words. Swap them on one frame where they match, or wipe.
-- `g.transition` is for a turn in the story or in the music. Use each kind once.
+- `g.transition` is for a turn in the story or in the music. Vary the joins unless repetition is a motif or part of the requested reference.
 - Name every hard cut in the film's `cuts`, or the open shutter mixes both sides on one frame.
 - Dark after bright reads as a new place without any effect.
 - A plain fade says that time passes, or that the film ends.
@@ -45,10 +48,10 @@ Build a scene in this order: the large shapes and the camera, the timing, the li
 
 ## Words
 
-- Words come in solid and move; they do not fade. Main lines are 6 to 15% of the frame's height, and the smallest text that must be read is at least 2.6%.
-- A spoken or sung word is on screen within two frames of its sound.
-- One typeface, two weights. The words that matter differ in size or light, not in a third style.
-- Words never touch other words, a moving thing or the edge of the frame, not even for one frame and not on their way out. A line makes room before its next word comes in.
+- Prefer solid moving type. Use a fade when the brief or reference calls for one. Main lines are 6 to 15% of the frame's height, and the smallest text that must be read is at least 2.6%.
+- For captions and lyrics, show each word within two frames of its onset. Narration alone does not require on-screen text.
+- Start with one typeface and two weights. Follow the product’s typography wherever it specifies more.
+- Prevent accidental collisions and clipping, including on exits. A choreographed touch such as “Shove” in `moves.md` can show weight if both words remain legible.
 
 ## Depth
 

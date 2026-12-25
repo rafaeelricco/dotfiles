@@ -1,9 +1,9 @@
 # Make another version
 
-Words, voice and times are settled once. A version changes one thing, so the user can see what made the difference.
+Keep everything outside the requested changes fixed. Combine changes when asked, such as a new look and an upright frame.
 
-1. Freeze the approved film with `film export`, then copy its folder. Never build a version over the original.
-2. Say what changes: the look, the opening, the music, the length or the frame shape. Leave `times.json` and the voice alone, unless length or music is the change.
+1. Copy the approved project first, including its frozen kit when present. If a kit needs freezing, render and export in the copy. Leave the original untouched.
+2. Say what changes: the look, the opening, the music, the length or the frame shape. Leave `times.json` and the voice alone, unless the requested change requires retiming. Change the music around fixed speech.
 3. Show the user the same five moments of both films side by side before you render.
 4. Do steps 7 to 11 of `flow-film.md` for what changed.
 

@@ -10,9 +10,15 @@ export function moments(s, rate = 60) {
       .split(s?.includes(":") ? ":" : ",")
       .map(x => (x.trim() ? Number(x) : NaN)),
     [a, b, f = rate] = q;
-  if (q.some(Number.isNaN) || (s.includes(":") && (q.length > 3 || !(b > a) || !(f > 0))))
+  if (q.some(v => !Number.isFinite(v)) || (s.includes(":") && (q.length > 3 || !(b > a) || !(f > 0))))
     throw new Error(`"${s ?? ""}" is not a time; write seconds as 1.2,3 or from:to or from:to:fps`);
-  return s.includes(":") ? Array.from({ length: Math.max(1, Math.round((b - a) * f)) }, (_, i) => a + i / f) : q;
+  if (!s.includes(":")) return q;
+  if (q.length === 2) {
+    const first = Math.ceil(a * rate - 1e-9),
+      end = Math.ceil(b * rate - 1e-9);
+    return Array.from({ length: Math.max(1, end - first) }, (_, i) => (first + i) / rate);
+  }
+  return Array.from({ length: Math.max(1, Math.round((b - a) * f)) }, (_, i) => a + i / f);
 }
 export const pagesOf = (list, n) =>
   Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, (i + 1) * n));

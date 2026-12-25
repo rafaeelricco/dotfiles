@@ -22,6 +22,8 @@ const KINDS = {
   interface: { file: "ui.js" },
   solids: { file: "world.js" },
   footage: { file: "footage.js" },
+  animatic: { file: "animatic.js" },
+  plan: { file: "shots.js", call: "a film drawn from shots.json; its form stands at the top of the file" },
   sounds: { file: "sound/fx.py", call: "cues: [[second, 'whoosh.soft', { gain, pan, pitch, seed, ...options }]]" },
   music: { file: "sound/music.py", call: "m.name([(second, kind), ...]) in sound/score.py" },
 };

@@ -43,6 +43,9 @@ async function draw(film, dir, { from, to, parts = 2, all = false, tell = () => 
     now = {},
     enc = new Map(),
     range = from === undefined && to === undefined ? null : stretch(film, from, to);
+  /* Keep the previous picture for inspection, but do not let join reuse it after an interrupted or partial draw. */
+  const incomplete = join(dir, "incomplete");
+  await writeFile(incomplete, "");
   for (const f of await readdir(dir))
     if (f.endsWith(".part.mp4")) await rm(join(dir, f)); /* left by a run that was stopped */
   const done = await withPages(
@@ -121,9 +124,12 @@ async function draw(film, dir, { from, to, parts = 2, all = false, tell = () => 
       missing: left.length,
     };
   const out = join(film.root, "out", "picture.mp4"),
+    pending = join(dir, "picture.part.mp4"),
     names = join(dir, "list.txt");
   await writeFile(names, list.map((_, k) => `file '${String(k).padStart(4, "0")}.mp4'`).join("\n"));
-  await ffmpeg(["-f", "concat", "-safe", "0", "-i", names, "-c", "copy", "-movflags", "+faststart", out]).done;
+  await ffmpeg(["-f", "concat", "-safe", "0", "-i", names, "-c", "copy", "-movflags", "+faststart", pending]).done;
+  await rename(pending, out);
   await rm(names);
+  await rm(incomplete);
   return { ...done, of: list.length, file: out, seconds: Math.round((Date.now() - t0) / 1000) };
 }

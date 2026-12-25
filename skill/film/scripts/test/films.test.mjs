@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { check } from "../lib/check.mjs";
 import { clips } from "../lib/clips.mjs";
 import { ffmpeg, probe } from "../lib/ffmpeg.mjs";
-import { create, cues, deliver, sound, squeeze } from "../lib/make.mjs";
+import { combine, create, cues, deliver, sound, squeeze } from "../lib/make.mjs";
 import { project, withPages } from "../lib/page.mjs";
 import { pieces } from "../lib/pieces.mjs";
 import { look, render } from "../lib/render.mjs";
@@ -186,9 +186,15 @@ test("a range never joins old seconds with new ones", async () => {
     range = { from: 1, to: 2 };
   assert.ok((await pieces(await colour("#c00000"))).file);
   assert.ok((await pieces(await colour("#c00000"), range)).file, "nothing changed, so the picture is whole");
-  const part = await pieces(await colour("#0000c0"), range);
+  const changed = await colour("#0000c0");
+  await assert.rejects(deliver(changed), /changed after the picture was drawn/);
+  const part = await pieces(changed, range);
   assert.deepEqual([part.file, part.drawn, part.missing], [undefined, 1, 2]);
-  const whole = await pieces(await colour("#0000c0"));
+  await assert.rejects(combine(changed), /incomplete/);
+  await assert.rejects(deliver(changed), /incomplete/);
+  assert.ok(!existsSync(join(changed.root, "out", "range.mp4")));
+  const whole = await pieces(changed);
+  assert.ok((await deliver(changed)).full.file);
   assert.ok(whole.file);
   assert.equal(whole.drawn, 2);
 });
@@ -294,7 +300,7 @@ before(
       "-f",
       "lavfi",
       "-i",
-      `aevalsrc=${CLICKS}:s=48000:d=6`,
+      `aevalsrc=${CLICKS}:s=48000:d=6,afade=t=out:st=5.85:d=0.1`,
       "-shortest",
       "-c:v",
       "libx264",
@@ -387,6 +393,7 @@ test("check finds bands in a slow gradient", async () => {
 test("check finds clipped, quiet, silent and broken sound", async () => {
   await says("clipped", null, "volume=12,alimiter=limit=1:level=0,volume=1", /clipped|peaks/);
   await says("quiet", null, "volume=-20dB", /quiet/);
+  await says("abrupt", null, "atrim=end_sample=264192", /cut off at the end/);
   near(await says("silent", null, "volume=0:enable='between(t,2.2,4.2)'", /silent for/), 2.2);
   near(await says("hole", null, "volume=0:enable='between(t,2.5,2.53)'", /a hole of/), 2.5);
 });

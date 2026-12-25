@@ -2,20 +2,25 @@
 
 `film list sounds` prints every effect with its options. Everything is made by code, so there are no samples to license.
 
-## Steps
+## Plan timing before building scenes
 
-1. **Settle the music first**, because the picture is cut to it.
+1. **Choose the timing source.** Preserve the speech edit when there is one. Fit the score and cues around its words. Otherwise use the song’s bars or plan the original score before timing moves. Skip music for silence, voice alone or effects alone.
    - A song the user gives: put it in `sound/` and name it under `music` in `film.json`. `film beats <dir>` writes its beats, bars, drops and loudness to `out/beats.json`; copy the ones the film uses into `times.json`. When it warns that they may be half a beat off, set `one` under `music` to a second that is surely the first beat of a bar.
-   - An original score: write `sound/score.py` with the tools and styles of `assets/kit/sound/music.py`. Each turn of the story gets its own section, and the biggest moment gets the drop. When the mixer warns that the beat bends, move the scene change to the time it prints.
-2. **Add the voice**, if there is one, under `voice` in `film.json`, with the time of each word in `times.json`.
-   - A made voice: let the user choose between three, each saying a line of the script. Make that one line first, so you know the service works before the film depends on it. Use the user's own voice only when they ask. Two speakers must sound different.
+   - An original score: write `sound/score.py` with the tools and styles of `assets/kit/sound/music.py`. Each turn of the story gets its own section, and the biggest moment gets the drop. If the mixer warns that the beat bends, adjust the score or a flexible scene boundary. Keep speech fixed.
+2. **Add the voice**, if there is one, under `voice` in `film.json`, using `out/words.json` from `film cut` or the word times in `times.json` for new narration.
+   - For a requested synthetic voice, get authorization before any external call or charge. For staged work offer three readings of one line before making the full track. Use the user's own voice only when they ask. Two speakers must sound different.
    - Take each word's time from where its sound begins in the recording. Transcribers place words up to 0.3 s late.
    - Never cut inside a word or a breath.
-3. **List what can be heard** in `cues`: a time from `times.json`, a sound, its options. One for each contact, landing, join and change of light.
-4. **Mix** with `film sound <dir>` and read its table: loudness, peak, when each cue landed, and which cue the music hides.
-5. **Look** at the spectrogram it writes. Clicks at an end, an empty band and a tail that is cut off show there after all numbers have passed.
 
-## Rules
+## Preview and final mix
+
+For the moving preview, use the planned voice, music and representative effects. Run `film sound <dir>`, `film render <dir>` and `film join <dir>` on the preview project. A `--draft` render alone has no audio. For the final film repeat the mix with all cues and the final timing.
+
+1. **List audible events** in `cues` with a time from the shared timeline, a sound and its options. Choose the contacts, landings, joins and changes of light that need emphasis.
+2. **Mix** with `film sound <dir>` and read its table: loudness, peak, when each cue landed, and which cue the music hides.
+3. **Look** at the spectrogram it writes. Clicks at an end, an empty band and a tail that is cut off show there after all numbers have passed.
+
+## Mixing defaults
 
 - The time of a cue is when the sound lands: the blow of a hit, the loudest moment of a whoosh. A whoosh that starts on the cut is heard after it.
 - The mixer sets every effect against the music at its moment and lowers the music around it. Use `gain` only to move one from there, by 3 to 6 dB. About one effect a second is enough.
@@ -30,9 +35,9 @@
 
 ## Check
 
-You cannot hear it, so ask for proof where a number can give it:
+Use measurements to check the mix. Distinguish these from listening.
 
-- `film heard` writes down which words can be understood in the finished mix. A word it misses is covered or unclear: lower the music or the effect there. It needs a speech model, whose download the user approves; for a language other than English add `--model small`.
+- `film heard <video> <words.json>` compares the mix to a list of `[word, start, end]` entries in seconds. Check missed words for transcription errors before changing the mix. It needs a speech model, whose download the user approves; for a language other than English add `--model small`.
 - `film study <video> "S.sound(from, to)"` says when one sound lands, how it rises and falls, how bright it is and its pitch. Compare it with what the scene wants, or with the reference.
 - `film check` finds clipping, holes, silence and late hits.
 

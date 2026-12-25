@@ -1,20 +1,25 @@
 #!/usr/bin/env node
 /* The film command. Run it with no arguments for the list. */
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { capcut } from "./lib/capcut/index.mjs";
 import { check, lines } from "./lib/check.mjs";
 import { cut } from "./lib/cut.mjs";
 import { doctor } from "./lib/doctor.mjs";
 import { font } from "./lib/font.mjs";
+import { handoff } from "./lib/handoff.mjs";
 import { list, print } from "./lib/list.mjs";
 import { beats, combine, create, cues, deliver, sound } from "./lib/make.mjs";
 import { kitOf, project } from "./lib/page.mjs";
 import { pieces } from "./lib/pieces.mjs";
 import { look, render } from "./lib/render.mjs";
 import { sheet } from "./lib/sheet.mjs";
+import { learn, leaves, shots } from "./lib/shots.mjs";
+import { brief, HOME, keep, like, shelf, styles } from "./lib/styles.mjs";
 import { compare, open, study, unlike } from "./lib/study.mjs";
+import { takes, takesSound } from "./lib/takes.mjs";
 
 /* An option as a number, at least `least`. Nothing when it was not given. */
 const N = (o, name, least = -Infinity) => {
@@ -34,10 +39,16 @@ const say = (...s) => console.log(s.filter(Boolean).join("  ")),
   span = f => `${f.from.toFixed(3)}-${f.to.toFixed(3)}`,
   MB = n => `${(n / 1e6).toFixed(1)} MB`;
 const COMMANDS = {
+  capcut: [
+    'capcut <inspect|templates|plan|preview|revise|apply|restore> "project name" [--work dir] [--root dir] [--at time] [--track n] [--set json] [--backup id]',
+    "inspect a local CapCut project, capture templates, stage and preview native edits, apply or restore. See references/capcut.md",
+    async (args, o) => console.log(JSON.stringify(await capcut(args, o), null, 2)),
+  ],
   new: [
-    "new <dir> [--title t] [--size WxH] [--fps n]",
-    "a new film to start from: six seconds that show how the parts are used",
-    async ([dir], o) => say(await create(dir, { title: o.title, size: o.size, fps: N(o, "fps") })),
+    "new <dir> [--title t] [--size WxH] [--fps n] [--animatic]",
+    "a new film to start from: six seconds that show how the parts are used, or with --animatic three shots drawn with boxes from shots.json",
+    async ([dir], o) =>
+      say(await create(dir, { title: o.title, size: o.size, fps: N(o, "fps"), animatic: o.animatic })),
   ],
   list: [
     "list [kind]",
@@ -49,8 +60,8 @@ const COMMANDS = {
     },
   ],
   look: [
-    "look <dir> <1.2,3 | from:to:fps> [--name n] [--cols n] [--w px] [--per n] [--fast]",
-    "stills from the film, tiled and marked with their time",
+    "look <dir> <1.2,3 | from:to[:fps]> [--name n] [--cols n] [--w px] [--per n] [--fast]",
+    "stills from the film, tiled and marked with their time. Without fps, every frame",
     async ([dir, when], o) => {
       const { files, pace } = await look(await project(dir), when, { ...tiles(o), fast: o.fast });
       for (const f of files) say(f.file, span(f), `up to ${f.samples} samples`);
@@ -150,23 +161,81 @@ const COMMANDS = {
     },
   ],
   study: [
-    'study <file> ["S.camera(10, 30)" ...] [--style] [--near saved.json]',
-    "measures any video or sound file with the functions that scripts/study.js names at its top. --style gives the numbers of its whole look, --near what differs from a saved one, largest first",
-    async ([file, ...asked], o) => {
+    'study <file> [more files] ["S.camera(10, 30)" ...] [--shots] [--out dir] [--style] [--near saved.json]',
+    "measures any video or sound file with the functions that scripts/study.js names at its top. --shots, or more than one file, reads videos shot by shot and writes style.md, look.json, sheets and stills to a folder (style). --style gives the numbers of the whole pace of one, --near what differs from a saved style.json or look.json, largest first",
+    async (all, o) => {
+      const files = all.filter((q, i) => !i || !/^S\.|\(/.test(q) || existsSync(q)),
+        asked = all.filter(q => !files.includes(q)),
+        [file] = files;
+      if (o.shots || files.length > 1) {
+        if (asked.length || o.style || o.near)
+          throw new Error("shots are read on their own; measure one file at a time for anything else");
+        const r = await learn(files, o.out ?? "style");
+        for (const v of r.look.videos) say(v.file, `${v.shots.length} shots`, `${v.seconds} s`);
+        for (const [k, q] of Object.entries(r.look.together))
+          say(`${k}: ${q.usual}`, files.length > 1 && `(${q.from} to ${q.to})${q.shared ? "" : ", not shared"}`);
+        for (const s of r.sheets) say(s);
+        return say(r.note, "fill in every ? from the sheets");
+      }
       if (!asked.length && !o.style && !o.near)
-        throw new Error('say what to measure, such as "S.camera(10, 30)" or --style');
+        throw new Error('say what to measure, such as "S.camera(10, 30)", --shots or --style');
       if (asked.length)
         for (const [i, r] of (await study(file, asked)).entries()) say(`${asked[i]}\n${JSON.stringify(r)}`);
       if (o.style || o.near) {
         const saved = o.near && JSON.parse(readFileSync(o.near, "utf8")),
-          [mine] = await study(file, ["--style"]);
+          far = list =>
+            list.map(q => `${q.off.toFixed(1)}x the limit  ${q.what}: ${q.mine}, the style has ${q.style}`).join("\n")
+            || "close to the style in every number";
+        if (saved?.together) return say(far(leaves(await shots(file, { pace: true }), saved)));
+        const [mine] = await study(file, ["--style"]);
         say(JSON.stringify(mine));
-        if (saved)
+        if (saved) say(far(compare(mine, saved)));
+      }
+    },
+  ],
+  keep: [
+    "keep <name> <folder or files> --is text --tags a,b [--from links] [--at dir]",
+    "puts a style into the catalog, ~/film-styles: the folder film study wrote, and borrowed.json, style.json or moves.js when they lie elsewhere. --is says in one line what it looks like. Needs a finished style.md and look.json, S.style numbers in style.json or moves in borrowed.json",
+    async ([name, ...paths], o) => {
+      const r = await keep(name, paths, o);
+      say(r.style.dir, r.style.tags.join(", "));
+      say(r.page);
+    },
+  ],
+  styles: [
+    "styles [words] [--like video or name] [--page] [--at dir]",
+    "the catalog, or the styles in which every word is found. --like puts those nearest to a video, or to another style, first. --page writes the page with stills and colours, index.html",
+    async (words, o) => {
+      const list = styles(o.at, words);
+      if (o.page) say(await shelf(o.at));
+      if (!list.length)
+        return say(words.length ? `no style fits: ${words.join(" ")}` : `no styles yet in ${o.at ?? HOME}`);
+      if (o.like) {
+        const { near, without } = await like(o.like, list);
+        for (const q of near) {
+          say(q.name, `${q.within} of ${q.of} numbers within the limit`, q.is);
+          for (const a of q.apart.slice(0, 4))
+            say(
+              `      ${a.off.toFixed(1)}x the limit  ${a.what}${a.style === undefined ? "" : `: ${a.mine}, the style has ${a.style}`}`,
+            );
+        }
+        if (near.length && near[0].within < 0.6 * near[0].of) say("none of them is close");
+        if (!near.length) say("nothing to compare with");
+        if (without.length) say(`not compared, no look.json: ${without.join(", ")}`);
+        return;
+      }
+      for (const s of list) {
+        const b = brief(s);
+        say(s.name, s.is);
+        say(`      ${[s.tags.join(", "), b.pace, b.camera, b.videos, b.moves].filter(Boolean).join("  |  ")}`);
+        if (b.colours.length)
           say(
-            compare(mine, saved)
-              .map(q => `${q.off.toFixed(1)}x the limit  ${q.what}: ${q.mine}, the style has ${q.style}`)
-              .join("\n") || "close to the style in every number",
+            `      ${b.colours
+              .slice(0, 5)
+              .map(q => `${q.colour} ${Math.round(q.share * 100)}%`)
+              .join("  ")}`,
           );
+        for (const f of s.faults) say(`      to fix: ${f}`);
       }
     },
   ],
@@ -200,6 +269,52 @@ const COMMANDS = {
         );
         for (const q of off ?? []) say(`      ${q.what}: was ${JSON.stringify(q.was)}, is ${JSON.stringify(q.mine)}`);
         for (const l of m.layers ?? []) say(`      look: ${l.theirs} -> ${l.ours}`);
+      }
+    },
+  ],
+  handoff: [
+    "handoff <dir> [--seconds n] [--images n]",
+    "from shots.json to out/handoff: the text for a video model, the prompts of the reference pictures, and which picture goes with which part. --seconds and --images are the most the model takes at once. It calls no model",
+    async ([dir], o) => {
+      const r = await handoff(await project(dir), { seconds: N(o, "seconds", 0.1), images: whole(o, "images") });
+      say(`${r.dir}/sheets.md`, `${r.sheets.length} reference pictures`);
+      for (const p of r.parts) {
+        say(p.text, `${p.from} to ${p.to} s`, `${p.images.length} pictures`, `${p.prompt.length} characters`);
+        for (const f of p.missing) say(`      not made yet: ${f}`);
+        for (const f of p["left out"]) say(`      left out: ${f}`);
+      }
+      say(
+        "local handoff ready. Get approval for the cost and materials before submitting text and pictures. Exclude the animatic.",
+      );
+    },
+  ],
+  takes: [
+    "takes <dir> [part-1 a.mp4] [--near look.json] [--sound]",
+    "measures the footage in assets/takes against shots.json: length, cuts, camera, and the look saved by study. Lays each beside the boxes, plan left, take right. --sound instead gathers the sound of the takes in use in assets/takes.wav",
+    async ([dir, only], o) => {
+      const film = await project(dir);
+      if (o.sound) return say((await takesSound(film)) ?? "no take in use has sound");
+      for (const r of await takes(film, { only, look: o.near && JSON.parse(readFileSync(o.near, "utf8")) })) {
+        if (r.skipped) {
+          say(r.name, r.skipped);
+          continue;
+        }
+        say(r.name, `${r.seconds} s of ${r.wanted}`, `shape ${r.shape}:1`);
+        for (const c of r.cuts)
+          if (c.got === undefined) say(`      no cut near ${c.want.toFixed(2)} s`);
+          else if (Math.abs(c.late) > 0.1)
+            say(`      the cut at ${c.want.toFixed(2)} s comes ${Math.abs(c.late)} s ${c.late > 0 ? "late" : "early"}`);
+        for (const t of r.extra) say(`      a cut nobody asked for at ${t} s`);
+        for (const s of r.rows) {
+          say(`   shot ${s.shot}`, `from ${s.from} s of the take`, `${s.seconds} s of ${s.wanted}`);
+          say(`      plan: ${s.plan}`);
+          say(
+            `      take: ${s.camera.kind}${s.camera.sure >= 0.4 ? `, size ${Math.round(s.camera["grows a second"] * 100)}% a second, sideways ${s.camera["sideways a second"]}, upwards ${s.camera["upwards a second"]} of the frame` : ""}`,
+          );
+        }
+        for (const q of r.look ?? [])
+          say(`      ${q.off.toFixed(1)}x the limit  ${q.what}: ${q.mine}, the look has ${q.style}`);
+        for (const f of r.sheets) say(f);
       }
     },
   ],

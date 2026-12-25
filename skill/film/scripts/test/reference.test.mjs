@@ -209,6 +209,23 @@ const rise = {
   names = l => l.map(q => q.what);
 test("colours and the length of the line belong to the film, not to the move", () =>
   assert.deepEqual(unlike(rise, { ...rise, colours: { "at rest": "#fff3c4" }, "whole s": 1.8 }, "exact"), []));
+test("paths and unsupported measurements cannot pass an exact match by comparing nothing", () => {
+  const raw = [
+    [0, 0, 0, 1, 1],
+    [1, 0.9, 0, 1, 1],
+  ];
+  for (const [a, b] of [
+    [raw, raw],
+    [rise, raw],
+    [{ colour: "red" }, { colour: "blue" }],
+    [rise, {}],
+  ])
+    assert.match(unlike(a, b, "exact")[0].what, /no comparable measurements/);
+  const move = { kind: "camera", scene: 1, was: raw, close: "exact" };
+  assert.match(open({ for: "an app", take: ["camera"], moves: [move] })[0], /S\.sum/);
+  assert.deepEqual(unlike({ "moves s": 0 }, { "moves s": 0 }, "exact"), []);
+  assert.ok(unlike({ "there at start": 1 }, { "there at start": 1 }, "similar").length);
+});
 test("a slower move is similar but not exact", () => {
   const mine = { ...rise, "each takes s": 0.8 };
   assert.deepEqual(names(unlike(rise, mine, "exact")), ["each takes s"]);

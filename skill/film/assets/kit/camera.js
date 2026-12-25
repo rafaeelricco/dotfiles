@@ -2,8 +2,8 @@
    chain, through and dive follow recipes of the cinetic skill, (c) 2026 Leonxlnx, MIT licence. */
 import { clamp, ex, inOut, lerp, smooth } from "./math.js";
 
-/* One smooth curve through all keys: [[time, value], ...]. It never overshoots, rests at both ends and wherever two neighbours are equal, and keeps its speed through every other key. */
-export const chain = (t, K) => {
+/* One smooth curve through all keys: [[time, value], ...]. It never overshoots, rests at both ends and wherever two neighbours are equal, and keeps its speed through every other key. With rest: false it is already moving at its first key and still moving at its last, as a camera is that rolls before and after the cut. */
+export const chain = (t, K, { rest = true } = {}) => {
   const n = K.length - 1;
   if (t <= K[0][0]) return K[0][1];
   if (t >= K[n][0]) return K[n][1];
@@ -11,7 +11,7 @@ export const chain = (t, K) => {
     h = j => K[j + 1][0] - K[j][0],
     s = j => (K[j + 1][1] - K[j][1]) / h(j);
   const m = j => {
-    if (j === 0 || j === n) return 0;
+    if (j === 0 || j === n) return rest ? 0 : s(j && n - 1);
     const a = s(j - 1),
       b = s(j),
       p = h(j - 1),

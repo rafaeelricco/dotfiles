@@ -1,7 +1,8 @@
 /* Finds in a finished video what people keep missing. A finding either stops, because it is wrong or harmful, or asks for a look, because it may be meant. */
-import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync, statSync } from "node:fs";
+import { closeSync, existsSync, openSync, readFileSync, readSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
 import { probe } from "./ffmpeg.mjs";
+import { age, newest, pictureInputs } from "./inputs.mjs";
 import { listen } from "./hear.mjs";
 import { landings } from "./list.mjs";
 import { cuesOf, finalOf } from "./make.mjs";
@@ -27,20 +28,6 @@ export function startsFast(file) {
     closeSync(f);
   }
 }
-const age = f => (existsSync(f) ? statSync(f).mtimeMs : 0);
-const within = path =>
-  !existsSync(path) ? []
-  : statSync(path).isFile() ? [path]
-  : readdirSync(path, { recursive: true, withFileTypes: true })
-      .filter(e => e.isFile() && !/__pycache__/.test(e.parentPath))
-      .map(e => join(e.parentPath, e.name));
-/* The file that was changed last, of all files in these paths. */
-const newest = paths =>
-  paths
-    .flatMap(within)
-    .map(f => ({ f, at: age(f) }))
-    .reduce((m, q) => (q.at > m.at ? q : m), { at: 0 });
-
 /* What the file is, against what film.json asks for. */
 function shape(film, file, v, cues) {
   const out = [],
@@ -68,16 +55,8 @@ function shape(film, file, v, cues) {
         false,
       );
   };
-  tell(
-    made,
-    [
-      ...["src", "film.json", "times.json"].map(P),
-      ...named([film.fonts ?? [], ...[film.pictures, film.data, film.clips].map(o => Object.values(o ?? {}))].flat()),
-      ...within(kit).filter(f => f.endsWith(".js")),
-    ],
-    "picture was drawn",
-    "render",
-  );
+  if (existsSync(P("out/picture/incomplete"))) add("the picture is incomplete; run render without a range", true);
+  tell(made, pictureInputs(film), "picture was drawn", "render");
   tell(
     wav,
     [...["sound", "film.json", "times.json"].map(P), ...named(sounds), join(kit, "sound")],

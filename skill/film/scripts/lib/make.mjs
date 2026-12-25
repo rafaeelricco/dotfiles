@@ -5,6 +5,7 @@ import { cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { ffmpeg, probe, TAGS } from "./ffmpeg.mjs";
+import { age, newest, pictureInputs } from "./inputs.mjs";
 import { kitOf, SKILL, withPages } from "./page.mjs";
 
 /* A title as a file name that every system takes. */
@@ -19,7 +20,7 @@ export const fileName = (title = "film") =>
   );
 export const finalOf = film => join(film.root, "out", `${fileName(film.title)}.mp4`);
 
-export async function create(dir, { title, size, fps } = {}) {
+export async function create(dir, { title, size, fps, animatic } = {}) {
   const root = resolve(dir),
     to = join(root, "film.json"),
     [, w, h] = /^(\d+)x(\d+)$/i.exec(size ?? "1920x1080") ?? [];
@@ -27,7 +28,7 @@ export async function create(dir, { title, size, fps } = {}) {
   if (!w || w % 2 || h % 2) throw new Error(`"${size}" is not a size; write it as 1080x1920, both even`);
   if (fps !== undefined && !(fps >= 1 && fps <= 240)) throw new Error(`"${fps}" is not a frame rate`);
   await mkdir(root, { recursive: true });
-  await cp(join(SKILL, "assets", "starter"), root, { recursive: true, force: false });
+  await cp(join(SKILL, "assets", animatic ? "animatic" : "starter"), root, { recursive: true, force: false });
   const info = JSON.parse(await readFile(to, "utf8"));
   await writeFile(
     to,
@@ -70,7 +71,8 @@ const tool = (film, file, ...args) => {
   return !r.status;
 };
 export const beats = (film, song, bpm) => {
-  if (!tool(film, "beats.py", ...(song ? [song] : []), ...(bpm ? [String(bpm)] : [])))
+  /* beats.py reads its arguments by place: an empty song keeps the bpm in its own, and means the one in film.json. */
+  if (!tool(film, "beats.py", ...(song || bpm ? [song ?? ""] : []), ...(bpm ? [String(bpm)] : [])))
     throw new Error("the beats were not found");
 };
 /* The cues, then the mix. False when the film is silent; a sound it had before is then taken away. */
@@ -86,12 +88,23 @@ export async function sound(film) {
 export async function combine(film) {
   const [picture, wav] = ["picture.mp4", "sound.wav"].map(f => join(film.root, "out", f)),
     out = finalOf(film);
+  if (existsSync(join(film.root, "out", "picture", "incomplete")))
+    throw new Error("the picture is incomplete; run render without a range");
   if (!existsSync(picture)) throw new Error("there is no picture yet; run render first");
+  const changed = newest(pictureInputs(film));
+  if (changed.at > age(picture)) throw new Error(`${changed.f} changed after the picture was drawn; run render`);
   const mute = !existsSync(wav);
   if (mute && !(await silent(film))) throw new Error("there is no sound yet; run sound first");
   const v = probe(picture),
     a = mute ? null : probe(wav),
     long = v.frames / v.fps;
+  if (
+    v.frames !== Math.round(film.duration * film.fps)
+    || v.width !== film.width
+    || v.height !== film.height
+    || Math.abs(v.fps - film.fps) > 0.01
+  )
+    throw new Error("the picture does not match film.json; run render");
   if (a && Math.abs(long - a.duration) > 1 / v.fps + 1e-3)
     throw new Error(
       `the picture is ${long.toFixed(3)} s long and the sound ${a.duration.toFixed(3)} s; make both again from the same film.json`,

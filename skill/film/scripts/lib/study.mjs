@@ -17,9 +17,10 @@ export const CLOSE = {
   full: { by: 0.4, or: 0.1 },
 };
 /* What differs, largest first; off is 1 at the limit. Colours are left out, because they belong to the product. */
-export function compare(mine, style) {
-  return Object.entries(CLOSE)
-    .filter(([k]) => Number.isFinite(style[k]) && Number.isFinite(mine[k]))
+export function compare(mine, style, limits = CLOSE) {
+  const shared = Object.entries(limits).filter(([k]) => Number.isFinite(style[k]) && Number.isFinite(mine[k]));
+  if (!shared.length) throw new Error("no comparable measurements in the saved style and video");
+  return shared
     .map(([what, { by, or }]) => ({
       what,
       mine: mine[what],
@@ -92,6 +93,9 @@ export const LIKE = {
   ],
 };
 const tonal = q => (q.loudest ? q.loudest.pitch !== "none" : undefined);
+/* Only numeric measurements with a limit for this comparison count. A camera or follow path needs S.sum first. */
+const measures = (q, at) => Object.keys(LIKE).filter(k => LIKE[k][at] && !Array.isArray(q) && Number.isFinite(q?.[k]));
+const guidance = "no comparable measurements; use S.reveal, S.join, S.sound or S.sum(await S.camera(...)) for a path";
 /* What of a rebuilt move is not like the original. */
 export function unlike(was, mine, close) {
   const at = close === "exact" ? 0 : 1,
@@ -99,6 +103,8 @@ export function unlike(was, mine, close) {
     differs = (what, a, b) => {
       if (a !== b) off.push({ what, was: a, mine: b });
     };
+  const keys = measures(was, at).filter(k => k !== "apart s" || was.unit === mine?.unit);
+  if (!keys.some(k => Number.isFinite(mine?.[k]))) return [{ what: guidance, was: keys, mine: measures(mine, at) }];
   differs("kind", was.kind, mine.kind);
   differs("order", was.order, mine.order);
   differs("has a pitch", tonal(was), tonal(mine));
@@ -107,11 +113,10 @@ export function unlike(was, mine, close) {
     const far = mine.point ? Math.hypot(was.point[0] - mine.point[0], was.point[1] - mine.point[1]) : 1;
     if (far > 0.12) off.push({ what: "point", was: was.point, mine: mine.point });
   }
-  for (const [what, limits] of Object.entries(LIKE)) {
-    const l = limits[at],
+  for (const what of keys) {
+    const l = LIKE[what][at],
       a = was[what],
       b = mine[what];
-    if (!l || !Number.isFinite(a) || (what === "apart s" && was.unit !== mine.unit)) continue;
     if (!Number.isFinite(b)) {
       off.push({ what, was: a, mine: b });
       continue;
@@ -134,7 +139,7 @@ export function open(list) {
     if (!take.includes(m.kind)) say(`"${m.kind}" is not in "take" (${take.join(", ")})`);
     if (!["exact", "similar"].includes(m.close)) say('"close" has to be exact or similar');
     if (!m.scene) say("no scene of this film uses it");
-    if (!m.was || !Object.keys(m.was).length) say('"was" has no measurements');
+    if (!measures(m.was, m.close === "exact" ? 0 : 1).length) say(guidance);
     if (
       ["transitions", "effects"].includes(m.kind)
       && !(m.layers?.length && m.layers.every(l => l.theirs?.trim() && l.ours?.trim()))
@@ -144,8 +149,8 @@ export function open(list) {
   return out;
 }
 
-/* Runs each expression in a page of its own. The browser of the kit cannot play mp4, so it gets a copy it can; every frame of it can be reached at once. */
-export async function study(file, asked) {
+/* Runs each expression in a page of its own. The browser of the kit cannot play mp4, so it gets a copy it can, at most `wide` pixels wide; every frame of it can be reached at once. */
+export async function study(file, asked, { wide = asked.every(q => q === "--style") ? 480 : 1920 } = {}) {
   if (!existsSync(file)) throw new Error(`no such file: ${file}`);
   const dir = mkdtempSync(join(tmpdir(), "film-study-")),
     copy = join(dir, "v.webm");
@@ -169,7 +174,7 @@ export async function study(file, asked) {
         file,
         ...(picture ? [] : ["-f", "lavfi", "-i", "color=black:s=64x36:r=60", "-shortest"]),
         "-vf",
-        `scale='min(${asked.every(q => q === "--style") ? 480 : 1920},iw)':-2`,
+        `scale='min(${wide},iw)':-2`,
         "-c:v",
         "libvpx",
         "-crf",

@@ -1,0 +1,8 @@
+{
+  "title": "A first plan",
+  "width": 1920,
+  "height": 1080,
+  "fps": 24,
+  "duration": 9,
+  "data": { "shots": "shots.json" }
+}

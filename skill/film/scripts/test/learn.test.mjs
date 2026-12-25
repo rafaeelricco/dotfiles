@@ -122,6 +122,7 @@ test("style sees movement and stillness", () => {
   assert.ok(s.colourful < 0.05);
 });
 test("compare names only what is far off, worst first", () => {
+  assert.throws(() => compare({ light: 0.5 }, { full: 0.5 }), /no comparable measurements/);
   assert.deepEqual(compare({ light: 0.5, full: 0.3 }, { light: 0.52, full: 0.3 }), []);
   assert.deepEqual(
     compare({ light: 0.1, "turns in 10 s": 5 }, { light: 0.9, "turns in 10 s": 3 }).map(q => q.what),

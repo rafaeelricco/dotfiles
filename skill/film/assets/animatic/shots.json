@@ -1,0 +1,130 @@
+{
+  "story": "Early morning in a narrow street. A bicycle courier brings one small wooden box to an old man who waits at the end of it.",
+  "look": "Live action, natural contrast, fine grain. Warm low sun from the far end of the street, cool blue shade between the houses.",
+  "sound": "Tyres on wet asphalt, a distant dog, the click of the brake. No music, no narration.",
+  "movement": "Real weight: the bicycle leans before it turns, cloth and hair arrive a moment late.",
+  "never": ["text on screen", "logos or readable signs", "slow motion", "digital zoom"],
+  "place": {
+    "is": "a narrow residential street of old two-storey houses with overhead cables, wet asphalt",
+    "size": "The street is 5 m wide and straight, the houses are 6 m high.",
+    "light": "low morning sun at the far end, haze"
+  },
+  "things": {
+    "courier": {
+      "is": "a woman of about 25 with short black hair, a yellow rain jacket and dark trousers",
+      "shape": "person",
+      "size": [0.5, 1.68, 0.4],
+      "colour": "#f2b632",
+      "on": "bicycle",
+      "at": [0, 0.32, -0.15]
+    },
+    "bicycle": {
+      "is": "an old dark green city bicycle with a wire basket in front",
+      "size": [0.45, 1.0, 1.7],
+      "colour": "#3c7a57",
+      "at": [-0.6, 0, -24]
+    },
+    "box": {
+      "is": "a small cedar box tied with a red cord",
+      "size": [0.26, 0.18, 0.2],
+      "colour": "#d8432f",
+      "on": "bicycle",
+      "at": [0, 1.0, 0.75]
+    },
+    "old man": {
+      "is": "a man of about 75, thin, white hair, grey wool cardigan",
+      "shape": "person",
+      "size": [0.5, 1.7, 0.4],
+      "colour": "#4f78d6",
+      "at": [1.1, 0, 3],
+      "turn": 200
+    },
+    "houses": {
+      "is": "houses on both sides",
+      "shape": "tower",
+      "size": [6, 6, 9],
+      "at": [-5.6, 0, 0],
+      "copies": [
+        [0, 0, -10],
+        [0, 0, -20],
+        [0, 0, -30],
+        [11.2, 0, 0],
+        [11.2, 0, -10],
+        [11.2, 0, -20],
+        [11.2, 0, -30]
+      ],
+      "scenery": true
+    }
+  },
+  "shots": [
+    {
+      "from": 0,
+      "to": 3.5,
+      "lens": 35,
+      "camera": { "at": [0, 1.1, 5.5], "look": [0, 1.2, -10] },
+      "move": {
+        "bicycle": [
+          [0, { "at": [-0.6, 0, -24] }],
+          [3.5, { "at": [-0.6, 0, -8] }]
+        ],
+        "courier": [[0, { "pose": "sit" }]]
+      },
+      "frame": "The houses close in on both sides, the old man waits near us with his back half turned.",
+      "does": [
+        [0.5, "The courier rides towards us out of the haze."],
+        [2.8, "The old man lifts his head."]
+      ],
+      "ends": "Both are in the picture, she still far, he near.",
+      "light": "She is a dark shape against the sun, he has a warm edge.",
+      "sound": "Tyres on wet asphalt, growing."
+    },
+    {
+      "from": 3.5,
+      "to": 6,
+      "lens": 50,
+      "with": "bicycle",
+      "hand": 1,
+      "camera": { "at": [2.4, 1.2, 0.6], "look": [0, 1.3, 0.1] },
+      "move": {
+        "bicycle": [
+          [3.5, { "at": [-0.6, 0, -9] }],
+          [6, { "at": [-0.6, 0, 1] }]
+        ]
+      },
+      "frame": "Clean profile, the basket with the box in front of her.",
+      "does": [[4.6, "She looks down at the box for a moment."]],
+      "ends": "She looks ahead again and reaches for the brake.",
+      "light": "Bands of sun and shade run over her.",
+      "sound": "Chain and wind, the dog far away."
+    },
+    {
+      "from": 6,
+      "to": 9,
+      "lens": 85,
+      "camera": [
+        [6, { "at": [-1.6, 1.5, 6.5], "look": "old man 0.85" }],
+        [9, { "at": [-1.1, 1.5, 5.6] }]
+      ],
+      "hide": ["bicycle"],
+      "on": { "box": "old man" },
+      "move": {
+        "box": [[6, { "at": [0, 1.24, 0.62] }]],
+        "old man": [[6, { "turn": 330, "pose": "reach" }]]
+      },
+      "frame": "Close on the old man, the street soft behind him, the box low in the picture.",
+      "does": [[6.8, "He reads the knot with his thumb."]],
+      "says": [
+        {
+          "who": "old man",
+          "line": "It still ticks.",
+          "from": 7.6,
+          "to": 8.6,
+          "how": "very softly, a breath before it"
+        }
+      ],
+      "ends": "He closes his eyes and listens. Hold.",
+      "light": "Soft warm light on his face, cool shade behind.",
+      "sound": "The street goes quiet, a watch ticks close to the microphone."
+    }
+  ]
+}

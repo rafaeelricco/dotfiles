@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -11,10 +11,11 @@ import { gzipSync } from "node:zlib";
 import { software } from "../lib/doctor.mjs";
 import { font, unpack } from "../lib/font.mjs";
 import { exported, list } from "../lib/list.mjs";
-import { create, fileName } from "../lib/make.mjs";
+import { beats, create, fileName } from "../lib/make.mjs";
 import { project, SKILL } from "../lib/page.mjs";
 import { line, myTurn } from "../lib/queue.mjs";
 import { grid, moments, pagesOf, stretch } from "../lib/render.mjs";
+import { frameNumbers } from "../lib/sheet.mjs";
 import { shaderFault, why } from "../lib/why.mjs";
 
 const KIT = join(SKILL, "assets", "kit"),
@@ -26,9 +27,18 @@ const KIT = join(SKILL, "assets", "kit"),
 
 test("moments: single times, a range at every frame, a range with a rate", () => {
   assert.deepEqual(moments("1.2,3"), [1.2, 3]);
-  assert.equal(moments("1:2", 60).length, 60);
+  for (const fps of [24, 60, 120, 240]) assert.equal(moments("1:2", fps).length, fps);
   assert.deepEqual(moments("0:1:4"), [0, 0.25, 0.5, 0.75]);
   for (const bad of ["", "a", "2:1", "1:2:0", "1,,2", undefined]) assert.throws(() => moments(bad), /is not a time/);
+});
+test("review ranges align to rendered frames and keep every variable-rate picture", () => {
+  assert.deepEqual(moments("0.01:0.1", 24), [1 / 24, 2 / 24]);
+  const T = [0, 0.01, 0.02, 0.09, 0.11, 0.14];
+  assert.deepEqual(frameNumbers("0:0.11", T, 40), [0, 1, 2, 3]);
+  assert.deepEqual(frameNumbers("0.11:0.2", T, 40), [4, 5]);
+  assert.deepEqual(frameNumbers("0:0.2:10", T, 40), [0, 3]);
+  assert.deepEqual(frameNumbers("0.02,0.11", T, 40), [2, 4]);
+  assert.throws(() => frameNumbers("0:", T, 40), /is not a time/);
 });
 test("a part of a film lies inside it and has at least one frame", () => {
   const f = { duration: 6, fps: 60 };
@@ -42,6 +52,39 @@ test("a part of a film lies inside it and has at least one frame", () => {
     [0, 7],
   ])
     assert.throws(() => stretch(f, a, b), /is no part of a film of 6 s/);
+});
+test("a bpm without a song is the tempo of the song in film.json", async t => {
+  const root = folder(t),
+    rate = 22050,
+    pcm = Buffer.alloc(rate * 12 * 2);
+  /* a click on each beat at 100 a minute, a softer one between them */
+  for (let k = 0; k < 40; k++)
+    for (let i = 0; i < 400; i++)
+      pcm.writeInt16LE(
+        Math.round((k % 2 ? 9000 : 26000) * Math.sin(i * 0.5) * Math.exp(-i / 90)),
+        2 * (Math.round(k * 0.3 * rate) + i),
+      );
+  const head = Buffer.alloc(44);
+  head.write("RIFF", 0);
+  head.writeUInt32LE(36 + pcm.length, 4);
+  head.write("WAVEfmt ", 8);
+  [
+    [16, 4],
+    [1, 2],
+    [1, 2],
+    [rate, 4],
+    [rate * 2, 4],
+    [2, 2],
+    [16, 2],
+  ].reduce((at, [v, n]) => head.writeUIntLE(v, at, n), 16);
+  head.write("data", 36);
+  head.writeUInt32LE(pcm.length, 40);
+  mkdirSync(join(root, "sound"));
+  writeFileSync(join(root, "sound", "song.wav"), Buffer.concat([head, pcm]));
+  writeFileSync(join(root, "film.json"), JSON.stringify({ duration: 12, music: { file: "sound/song.wav" } }));
+  /* The clicks alone read as 100, so 200 comes out only when the number arrives. */
+  beats({ root }, undefined, 200);
+  assert.ok(Math.abs(JSON.parse(readFileSync(join(root, "out", "beats.json"))).bpm - 200) < 2);
 });
 test("a sheet page holds at most `per` pictures and loses none", () => {
   assert.deepEqual(pagesOf([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]]);

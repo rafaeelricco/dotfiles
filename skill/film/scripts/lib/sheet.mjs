@@ -91,20 +91,31 @@ function shelf(video) {
   }
 }
 
-export async function sheet(file, when, { cols, w, per = 30, name } = {}) {
+/* An unqualified range selects actual presentation timestamps, including variable-rate footage. */
+export function frameNumbers(when, T, fps) {
+  const range = when.split(":").map(v => (v.trim() ? Number(v) : NaN)),
+    [from, to] = range;
+  if (range.length === 2 && range.every(Number.isFinite) && to > from) {
+    const want = [];
+    T.forEach((t, i) => {
+      if (t >= from && t < to) want.push(i);
+    });
+    return want;
+  }
+  const times = moments(when, fps).filter(t => t > -0.001 && t < T.at(-1) + 2 / fps);
+  return [...new Set(times.map(t => frameAt(T, t)))].sort((a, b) => a - b);
+}
+
+export async function sheet(file, when, { cols, w, per = 30, name, dir } = {}) {
   const video = resolve(file);
   if (!existsSync(video)) throw new Error(`no such video: ${video}`);
   const v = probe(video),
     T = stamps(video),
-    end = T.at(-1),
-    asked = moments(when, v.fps);
-  const want = [...new Set(asked.filter(t => t > -0.001 && t < end + 2 / v.fps).map(t => frameAt(T, t)))].sort(
-    (a, b) => a - b,
-  );
+    want = frameNumbers(when, T, v.fps);
   if (!want.length) throw new Error(`${when} is outside the video, which is ${v.duration.toFixed(3)} s long`);
   const D = await changes(video, v, T, want),
     M = marks(D, i => T[want[i]] - T[want[i - 1]]),
-    dir = shelf(video),
+    to = dir ?? shelf(video),
     { C, W } = grid(want.length, v.width, { cols, w }),
     H = Math.round((W * v.height) / v.width),
     k =
@@ -113,7 +124,7 @@ export async function sheet(file, when, { cols, w, per = 30, name } = {}) {
       : 1,
     strip = 11 * k,
     files = [];
-  await mkdir(dir, { recursive: true });
+  await mkdir(to, { recursive: true });
   const tiles = chosen(
     video,
     T,
@@ -151,7 +162,7 @@ export async function sheet(file, when, { cols, w, per = 30, name } = {}) {
           M[n] ? INK : PALE,
         );
     }
-    const out = join(dir, `${name ?? basename(video, extname(video))}${want.length > per ? `-${p + 1}` : ""}.jpg`),
+    const out = join(to, `${name ?? basename(video, extname(video))}${want.length > per ? `-${p + 1}` : ""}.jpg`),
       jpg = ffmpeg(
         [
           "-f",
