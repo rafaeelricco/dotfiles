@@ -53,4 +53,6 @@ The user's newest direction takes priority, then the product's design, then the 
 
 Keep project material outside this public skill. The project holds `film.json`, `times.json`, `script.md`, `borrowed.json`, `edit.json`, `shots.json`, `style/`, `src/`, `sound/`, `assets/`, the frozen `kit/` from export and reproducible outputs in `out/`. Keep the handoff manifest with its returned takes.
 
+A film is a program. Copy every file that `film.json` names into its folder; paths and links that lead out are refused. `film sound` runs the project's own `sound/score.py` and frozen `kit/sound` with the user's rights. Before running it on a project from someone else, read both and get the user's approval.
+
 Standalone studies may use a user-selected output folder. Catalog entries and `index.html` live in `~/film-styles` or the directory given by `--at`. Keep project-specific material out of the catalog. Tools may also use temporary working files and dependency caches.

@@ -59,9 +59,10 @@ const inside = (root, path) => {
   return p === root || p.startsWith(root + sep) ? p : null;
 };
 /* The file behind a path, when it still lies in this folder after every link is followed. */
-const reach = async (root, path) => {
+export const reach = async (root, path) => {
   const [home, file] = await Promise.all([root, path].map(p => realpath(p)));
-  if (!file.startsWith(home + sep)) throw new Error("a link that leads out of the project");
+  if (!file.startsWith(home + sep))
+    throw new Error(`${path} lies outside the project; copy it into the folder of the film`);
   return file;
 };
 /* A film that was frozen carries its own kit; any other uses the skill's. */
@@ -92,6 +93,9 @@ export async function project(dir) {
   ];
   for (const [kind, f] of files)
     if (!existsSync(join(root, String(f)))) throw new Error(`film.json names the ${kind} ${f}, but it is not there`);
+  /* What a film names can end up in out/, which its own code can read. */
+  for (const f of [...files.map(([, f]) => f), ...Object.values(info.clips ?? {}).map(c => c.file ?? c)])
+    if (existsSync(join(root, String(f)))) await reach(root, join(root, String(f)));
   for (const { file } of info.fonts ?? [])
     if (!/^(wOF2|wOFF|OTTO|true|\0\x01\0\0)/.test((await readFile(join(root, file))).toString("latin1", 0, 4)))
       throw new Error(`${file} is not a font a browser can read; it takes woff2, woff, ttf and otf`);

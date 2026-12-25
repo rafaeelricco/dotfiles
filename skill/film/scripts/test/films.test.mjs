@@ -128,6 +128,25 @@ test("the page reads no file through a link that leads out of the project", asyn
   );
   assert.deepEqual(got, [404, 200, 200]);
 });
+test("film.json names no file outside its project, also through a link", async () => {
+  const js = "export default () => ({ draw() {} })",
+    away = join(TMP, "away");
+  mkdirSync(join(away, "in"), { recursive: true });
+  for (const f of ["a.mp4", "in/a.mp4"]) writeFileSync(join(away, f), "");
+  mkdirSync(join(TMP, "named"));
+  symlinkSync(away, join(TMP, "named", "link"), "junction");
+  for (const file of ["../away/a.mp4", "link/in/a.mp4"])
+    for (const info of [
+      { clips: { a: file } },
+      { clips: { a: { file } } },
+      { pictures: { a: file } },
+      { data: { a: file } },
+      { fonts: [{ file }] },
+      { voice: { file } },
+      { music: file },
+    ])
+      await assert.rejects(film("named", js, info), /outside the project/, JSON.stringify(info));
+});
 test("a plan is read with the kit of the skill, not with code a project brings", async () => {
   const d = join(TMP, "brought"),
     mark = join(TMP, "ran");

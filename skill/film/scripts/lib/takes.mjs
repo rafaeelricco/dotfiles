@@ -4,6 +4,7 @@ import { mkdir, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { ffmpeg, probe } from "./ffmpeg.mjs";
 import { planOf } from "./handoff.mjs";
+import { reach } from "./page.mjs";
 import { look } from "./render.mjs";
 import { sheet } from "./sheet.mjs";
 import { leaves, shots } from "./shots.mjs";
@@ -82,7 +83,7 @@ export async function takes(film, { look: saved, only } = {}) {
       out.push({ name, skipped: "its name does not begin with part-N or shot-N" });
       continue;
     }
-    const file = join(dir, name),
+    const file = await reach(film.root, join(dir, name)),
       seen = await shots(file),
       mine = plan.shots.filter(s => s.from >= range.from - 1e-6 && s.to <= range.to + 1e-6),
       { cuts, extra } = match(
