@@ -85,6 +85,15 @@ test("a bpm without a song is the tempo of the song in film.json", async t => {
   /* The clicks alone read as 100, so 200 comes out only when the number arrives. */
   beats({ root }, undefined, 200);
   assert.ok(Math.abs(JSON.parse(readFileSync(join(root, "out", "beats.json"))).bpm - 200) < 2);
+  /* A kit that came with the project is not run here. */
+  mkdirSync(join(root, "kit", "sound"), { recursive: true });
+  writeFileSync(join(root, "kit", "stage.js"), "");
+  writeFileSync(
+    join(root, "kit", "sound", "beats.py"),
+    `import pathlib\npathlib.Path(${JSON.stringify(join(root, "ran"))}).touch()\n`,
+  );
+  beats({ root }, undefined, 200);
+  assert.ok(!existsSync(join(root, "ran")));
 });
 test("a sheet page holds at most `per` pictures and loses none", () => {
   assert.deepEqual(pagesOf([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]]);

@@ -59,9 +59,9 @@ const silent = async film =>
   !(await cues(film)).count
   && ![film.music ?? [], film.voice ?? []].flat().length
   && !existsSync(join(film.root, "sound", "score.py"));
-/* A Python tool of the kit, run on this film. */
-const tool = (film, file, ...args) => {
-  const r = spawnSync("uv", ["run", "--quiet", join(kitOf(film.root), "sound", file), film.root, ...args], {
+/* A Python tool of a kit, run on this film with the rights of the user. */
+const tool = (film, kit, file, ...args) => {
+  const r = spawnSync("uv", ["run", "--quiet", join(kit, "sound", file), film.root, ...args], {
     stdio: "inherit",
   });
   if (r.error)
@@ -72,7 +72,16 @@ const tool = (film, file, ...args) => {
 };
 export const beats = (film, song, bpm) => {
   /* beats.py reads its arguments by place: an empty song keeps the bpm in its own, and means the one in film.json. */
-  if (!tool(film, "beats.py", ...(song || bpm ? [song ?? ""] : []), ...(bpm ? [String(bpm)] : [])))
+  /* Measuring a song needs nothing of the film, so it never runs a kit that came with the project. */
+  if (
+    !tool(
+      film,
+      join(SKILL, "assets", "kit"),
+      "beats.py",
+      ...(song || bpm ? [song ?? ""] : []),
+      ...(bpm ? [String(bpm)] : []),
+    )
+  )
     throw new Error("the beats were not found");
 };
 /* The cues, then the mix. False when the film is silent; a sound it had before is then taken away. */
@@ -81,7 +90,7 @@ export async function sound(film) {
     for (const f of ["sound.wav", "stems"]) await rm(join(film.root, "out", f), { recursive: true, force: true });
     return false;
   }
-  if (!tool(film, "mix.py")) throw new Error("the mixer stopped before it was done");
+  if (!tool(film, kitOf(film.root), "mix.py")) throw new Error("the mixer stopped before it was done");
   return true;
 }
 
