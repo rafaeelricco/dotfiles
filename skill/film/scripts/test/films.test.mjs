@@ -2,7 +2,16 @@
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, mkdirSync, readdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  mkdirSync,
+  readdirSync,
+  rmSync,
+  symlinkSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -84,6 +93,22 @@ test("footage is taken again from its file when the film becomes taller", async 
   await ffmpeg(["-f", "lavfi", "-i", "testsrc=s=320x480:r=5:d=1", "-pix_fmt", "yuv420p", join(root, "raw.mp4")]).done;
   assert.deepEqual(await size(120), [120, 180, 120, 180]);
   assert.deepEqual(await size(240), [240, 360, 240, 360]);
+});
+test("a clip never clears a folder outside out/clips, by its name or through a link", async () => {
+  const root = join(TMP, "escape", "film"),
+    kept = join(TMP, "escape", "kept"),
+    take = name => clips({ root, height: 120, fps: 5, clips: { [name]: "raw.mp4" } });
+  mkdirSync(root, { recursive: true });
+  mkdirSync(join(kept, "a"), { recursive: true });
+  const files = [join(kept, "note.txt"), join(kept, "a", "note.txt")];
+  for (const f of files) writeFileSync(f, "mine");
+  await ffmpeg(["-f", "lavfi", "-i", "testsrc=s=160x120:r=5:d=1", "-pix_fmt", "yuv420p", join(root, "raw.mp4")]).done;
+  for (const name of ["../../../kept", "..\\kept", "a/b", "..", ".", ""])
+    await assert.rejects(take(name), /name of a clip/, name);
+  mkdirSync(join(root, "out"));
+  symlinkSync(kept, join(root, "out", "clips"), "junction");
+  await assert.rejects(take("a"), /leads out of/);
+  for (const f of files) assert.ok(existsSync(f), f);
 });
 test("footage that does not name its colours keeps them", async () => {
   const root = join(TMP, "unmarked"),

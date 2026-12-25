@@ -1,12 +1,20 @@
 import { existsSync } from "node:fs";
-import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ffmpeg, probe } from "./ffmpeg.mjs";
 
 /* Turns each clip named in film.json into numbered pictures, once per version of the file and height of the film. from and to cut it; the rest of the film then counts from its new start. */
 export async function clips(film) {
   const list = Object.entries(film.clips ?? {}).map(([name, c]) => [name, typeof c === "string" ? { file: c } : c]),
+    home = join(film.root, "out", "clips"),
     done = {};
+  /* The folder of a clip is cleared before it is made again, so it has to lie in out/clips. */
+  for (const [name] of list)
+    if (/^\.{0,2}$|[\\/]/.test(name))
+      throw new Error(`"${name}" cannot be the name of a clip in film.json; write it without / or \\`);
+  await mkdir(home, { recursive: true });
+  if ((await realpath(home)) !== join(await realpath(film.root), "out", "clips"))
+    throw new Error(`${home} is a link that leads out of its place; put a real folder there`);
   for (const [name, { file, from = 0, to, fps = film.fps }] of list) {
     const src = join(film.root, file);
     if (!existsSync(src)) throw new Error(`film.json names the clip ${file}, but it is not there`);
