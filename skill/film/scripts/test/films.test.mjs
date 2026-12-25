@@ -110,6 +110,10 @@ test("a clip never clears a folder outside out/clips, by its name or through a l
   await assert.rejects(take("a"), /leads out of/);
   for (const f of files) assert.ok(existsSync(f), f);
 });
+test("film.json cannot move the root of its project", async () => {
+  const f = await film("rooted", "export default () => ({ draw() {} })", { root: TMP });
+  assert.equal(f.root, join(TMP, "rooted"));
+});
 test("the page reads no file through a link that leads out of the project", async () => {
   const f = await film("links", "export default () => ({ draw() {} })"),
     secret = join(TMP, "secret");

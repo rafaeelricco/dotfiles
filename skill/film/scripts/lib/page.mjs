@@ -95,7 +95,7 @@ export async function project(dir) {
   for (const { file } of info.fonts ?? [])
     if (!/^(wOF2|wOFF|OTTO|true|\0\x01\0\0)/.test((await readFile(join(root, file))).toString("latin1", 0, 4)))
       throw new Error(`${file} is not a font a browser can read; it takes woff2, woff, ttf and otf`);
-  return { root, ...info, width: info.width ?? 1920, height: info.height ?? 1080, fps: info.fps ?? 60 };
+  return { ...info, root, width: info.width ?? 1920, height: info.height ?? 1080, fps: info.fps ?? 60 };
 }
 /* The moment each frame of a call to the page shows. */
 const every = ([a, b, fps], step = 1) =>
