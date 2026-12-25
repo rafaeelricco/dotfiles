@@ -1,7 +1,7 @@
 /* Serves a project to a headless browser that draws on the real graphics card. */
 import { createServer } from "node:http";
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { readFile, realpath } from "node:fs/promises";
 import { dirname, extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { clips } from "./clips.mjs";
@@ -57,6 +57,12 @@ const html = ({
 const inside = (root, path) => {
   const p = normalize(join(root, path));
   return p === root || p.startsWith(root + sep) ? p : null;
+};
+/* The file behind a path, when it still lies in this folder after every link is followed. */
+const reach = async (root, path) => {
+  const [home, file] = await Promise.all([root, path].map(p => realpath(p)));
+  if (!file.startsWith(home + sep)) throw new Error("a link that leads out of the project");
+  return file;
 };
 /* A film that was frozen carries its own kit; any other uses the skill's. */
 export const kitOf = dir =>
@@ -149,11 +155,13 @@ export async function withPages(film, pages, on, job) {
           r.setHeader("content-type", MIME[".json"]);
           return r.end(JSON.stringify({ ...film, root: undefined, clips: footage }));
         }
-        const file =
-          path.startsWith("/@three/") ? inside(join(MODULES, "three"), path.slice(8))
-          : path.startsWith("/kit/") ? inside(kitOf(film.root), path.slice(5))
-          : inside(film.root, path.slice(1));
-        const body = await readFile(file);
+        const kit = kitOf(film.root),
+          own = kit === join(film.root, "kit"),
+          [root, file] =
+            path.startsWith("/@three/") ? [join(MODULES, "three"), inside(join(MODULES, "three"), path.slice(8))]
+            : path.startsWith("/kit/") ? [own ? film.root : kit, inside(kit, path.slice(5))]
+            : [film.root, inside(film.root, path.slice(1))];
+        const body = await readFile(await reach(root, file));
         r.setHeader("content-type", MIME[extname(file)] ?? "application/octet-stream");
         r.end(body);
       } catch {

@@ -110,6 +110,19 @@ test("a clip never clears a folder outside out/clips, by its name or through a l
   await assert.rejects(take("a"), /leads out of/);
   for (const f of files) assert.ok(existsSync(f), f);
 });
+test("the page reads no file through a link that leads out of the project", async () => {
+  const f = await film("links", "export default () => ({ draw() {} })"),
+    secret = join(TMP, "secret");
+  mkdirSync(secret);
+  mkdirSync(join(f.root, "real"));
+  for (const d of [secret, join(f.root, "real")]) writeFileSync(join(d, "note.json"), "{}");
+  symlinkSync(secret, join(f.root, "away"), "junction");
+  symlinkSync(join(f.root, "real"), join(f.root, "near"), "junction");
+  const got = await withPages(f, 1, {}, ([p]) =>
+    p.evaluate(() => Promise.all(["away", "near", "real"].map(async d => (await fetch(`/${d}/note.json`)).status))),
+  );
+  assert.deepEqual(got, [404, 200, 200]);
+});
 test("footage that does not name its colours keeps them", async () => {
   const root = join(TMP, "unmarked"),
     marked = join(root, "marked.mp4"),
