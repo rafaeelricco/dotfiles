@@ -24,7 +24,7 @@ Start with project setup in `flow-film.md`. Set the project frame rate before ma
    }
    ```
 
-5. **Cut** with `film cut <dir>`. It moves each cut to a whole frame, refuses one that goes through a word, and writes `out/cut.mp4`, `out/words.json` with the new times, and `out/cut.srt`.
+5. **Cut** with `film cut <dir>`. The recording has to lie in the project. It moves each cut to a whole frame, refuses one that goes through a word, and writes `out/cut.mp4`, `out/words.json` with the new times, and `out/cut.srt`.
 6. **Show the user** the text that is left and the text that is gone, with the length before and after. This is the script. For staged work ask for approval. Otherwise report these choices at delivery. For a cut alone, check the seams and deliver here.
 7. For a finished edit, set `duration` in `film.json` to the cut length. Name `out/cut.mp4` under `clips` and as the `file` of `voice`, and `out/words.json` under `data`. Keep the voice and its word times fixed. Fit music around them using `sound.md`.
 

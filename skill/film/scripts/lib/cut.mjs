@@ -3,8 +3,8 @@
    Reads <dir>/edit.json, writes out/cut.mp4, out/cut.srt and out/words.json: [[word, start, end], ...], the form `sing` takes
    edit.json: { file, keep: [[in, out], ...], words: [{ word, start, end }, ...], fps }   seconds of the recording; fps is film.json's unless given */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { join, resolve, sep } from "node:path";
 import { probe } from "./ffmpeg.mjs";
 
 const EDGE = 0.005; // seconds of fade at each end of a part, so that a seam does not click
@@ -74,6 +74,9 @@ export function cut(dir) {
   const fps = edit.fps ?? (existsSync(join(dir, "film.json")) ? read("film.json").fps : undefined),
     src = resolve(dir, edit.file);
   if (!existsSync(src)) throw new Error(`edit.json names ${edit.file}, but it is not there`);
+  /* The cut is written to out/, which the code of the film can read. */
+  if (!realpathSync(src).startsWith(realpathSync(dir) + sep))
+    throw new Error(`${src} lies outside the project; copy it into the folder of the film`);
   const p = plan({ ...edit, fps }),
     sound = Boolean(probe(src).audio),
     out = f => join(dir, "out", f);

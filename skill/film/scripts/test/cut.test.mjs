@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { cut, plan, srt } from "../lib/cut.mjs";
@@ -105,6 +105,25 @@ test("picture and sound stay together in a real file", () => {
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+test("a recording outside the project is not cut, also through a link", () => {
+  const top = mkdtempSync(join(tmpdir(), "cut-away-")),
+    dir = join(top, "film");
+  try {
+    mkdirSync(join(top, "away"));
+    mkdirSync(dir);
+    const raw = join(top, "away", "raw.mp4"),
+      r = spawnSync("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=64x64:r=30:d=1", raw]);
+    assert.equal(r.status, 0, String(r.stderr));
+    symlinkSync(join(top, "away"), join(dir, "link"), "junction");
+    for (const file of ["../away/raw.mp4", "link/raw.mp4", raw]) {
+      writeFileSync(join(dir, "edit.json"), JSON.stringify({ file, fps: 30, keep: [[0, 0.5]] }));
+      assert.throws(() => cut(dir), /outside the project/, file);
+    }
+    assert.ok(!existsSync(join(dir, "out")));
+  } finally {
+    rmSync(top, { recursive: true, force: true });
   }
 });
 test("a recording without sound is cut to a picture alone", () => {
