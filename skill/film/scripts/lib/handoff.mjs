@@ -2,8 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
-import { kitOf } from "./page.mjs";
+import * as say from "../../assets/kit/shots.js";
 
 /* The pictures of a thing and how each is described. The face and the body are apart, because a model that sees a small second face in a body picture mixes the two. */
 const PLAIN =
@@ -162,8 +161,8 @@ export function promptOf(plan, part, pictures, size, say, visible = positions(pl
 export async function planOf(film) {
   const file = film.data?.shots && join(film.root, film.data.shots);
   if (!file) throw new Error('this film has no plan; film.json names it as "data": { "shots": "shots.json" }');
-  const say = await import(pathToFileURL(join(kitOf(film.root), "shots.js")).href),
-    plan = JSON.parse(readFileSync(file, "utf8"));
+  /* This runs in node, not in the browser, so it never takes the code of a kit that came with the project. */
+  const plan = JSON.parse(readFileSync(file, "utf8"));
   /* Shapes the film adds are its own business; the page checks them. */
   const bad = say.faults(plan, {
     duration: film.duration,

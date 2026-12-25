@@ -18,6 +18,7 @@ import { join } from "node:path";
 import { check } from "../lib/check.mjs";
 import { clips } from "../lib/clips.mjs";
 import { ffmpeg, probe } from "../lib/ffmpeg.mjs";
+import { planOf } from "../lib/handoff.mjs";
 import { combine, create, cues, deliver, sound, squeeze } from "../lib/make.mjs";
 import { project, withPages } from "../lib/page.mjs";
 import { pieces } from "../lib/pieces.mjs";
@@ -126,6 +127,20 @@ test("the page reads no file through a link that leads out of the project", asyn
     p.evaluate(() => Promise.all(["away", "near", "real"].map(async d => (await fetch(`/${d}/note.json`)).status))),
   );
   assert.deepEqual(got, [404, 200, 200]);
+});
+test("a plan is read with the kit of the skill, not with code a project brings", async () => {
+  const d = join(TMP, "brought"),
+    mark = join(TMP, "ran");
+  await create(d, { animatic: true });
+  mkdirSync(join(d, "kit"));
+  writeFileSync(join(d, "kit", "stage.js"), "");
+  writeFileSync(
+    join(d, "kit", "shots.js"),
+    `import { writeFileSync } from "node:fs"; writeFileSync(${JSON.stringify(mark)}, ""); export const faults = () => ["brought"];`,
+  );
+  const said = await planOf(await project(d)).catch(e => e);
+  assert.ok(!existsSync(mark));
+  assert.ok(said.plan, String(said));
 });
 test("footage that does not name its colours keeps them", async () => {
   const root = join(TMP, "unmarked"),
