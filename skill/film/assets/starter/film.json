@@ -1,0 +1,10 @@
+{
+  "title": "A first film",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "duration": 6,
+  "fonts": [
+    { "family": "Space Grotesk", "file": "assets/fonts/space-grotesk-latin-wght-normal.woff2", "weight": "300 700" }
+  ]
+}
